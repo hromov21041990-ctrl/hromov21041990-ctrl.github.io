@@ -236,6 +236,16 @@ for project_path, required_heading, required_image in (
     assert project.xpath('//iframe[contains(@class,"lead-frame")]'), project_path
     assert 'CoPilot пишет' not in project.text_content(), project_path
     assert 'Отмена' not in project.text_content(), project_path
+for brand_path, heading, cta_label in (
+    ('/biotep/', 'Выбор котла BIOTEP под ваш объект', 'Получить подбор BIOTEP'),
+    ('/faci/', 'Как выбрать котёл FACI в Екатеринбурге', 'Запросить подбор FACI'),
+):
+    brand_page = html.fromstring((DIST/brand_path.strip('/')/'index.html').read_text())
+    assert brand_page.xpath('//h2[normalize-space(.)="' + heading + '"]'), brand_path
+    assert brand_page.xpath('//a[@href="#zayavka" and contains(normalize-space(.),"' + cta_label + '")]'), brand_path
+    assert brand_page.xpath('//iframe[contains(@class,"lead-frame")]'), brand_path
+    assert brand_page.xpath('//a[@href="/otoplenie/"]'), brand_path
+    assert brand_page.xpath('//a[@href="/servisiremont/"]'), brand_path
 assert html.fromstring((DIST/'otoplenie'/'index.html').read_text()).xpath('//a[@href="/nashi-raboty/montazh-kotlov/"]')
 assert html.fromstring((DIST/'servisiremont'/'index.html').read_text()).xpath('//a[@href="/nashi-raboty/servis-kotlov/"]')
 print(f'SEO verification passed: {len(urls)} canonical sitemap URLs, unique metadata, {product_count} Product nodes, {breadcrumb_count} BreadcrumbList nodes, {image_count} raster images with dimensions, {len(redirects)} legacy URL fallbacks, noindex 404.')
