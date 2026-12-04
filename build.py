@@ -203,13 +203,65 @@ power_landing(15)
 power_landing(20)
 power_landing(22)
 
+def brand_commercial_section(brand):
+ if brand=='BIOTEP':
+  return '''<section class="section white"><div class="wrap">
+<div class="section-head"><div><span class="eyebrow">Как выбрать модель</span><h2>Выбор котла BIOTEP под ваш объект</h2></div></div>
+<p class="lead">В каталоге представлены BIOTEP 18, 25, 32 и 77 кВт. Для подбора важно учитывать теплопотери здания, планируемый режим отопления, место установки оборудования и возможность обслуживания.</p>
+<div class="grid">
+<article class="tile"><h3>Модели и мощность</h3>
+<p>Сравните <a class="text-link" href="/katalog/item/avtomaticheskiy_pelletnyy_kotel_biotep_18/">BIOTEP 18</a>,
+<a class="text-link" href="/katalog/item/avtomaticheskiy_pelletnyy_kotel_biotep_25/">BIOTEP 25</a>,
+<a class="text-link" href="/katalog/item/avtomaticheskiy_pelletnyy_kotel_biotep_32/">BIOTEP 32</a> и
+<a class="text-link" href="/katalog/item/avtomaticheskiy_pelletnyy_kotel_biotep_77/">BIOTEP 77</a>.
+Окончательную мощность выбирают после расчёта теплопотерь, а не только по площади дома.</p></article>
+<article class="tile"><h3>Документы и условия установки</h3>
+<p>В карточках котлов размещены характеристики и доступные технические документы. До покупки уточняем схему отопления, дымоход, подключение горячей воды и место для обслуживания котла.</p>
+<a class="text-link" href="/otoplenie/">Установка и пусконаладка →</a></article>
+<article class="tile"><h3>Опыт монтажа и сопровождение</h3>
+<p>В архиве представлены примеры применения BIOTEP в частных домах и производственном помещении. После запуска можно заказать топливо, техническое обслуживание и комплектующие.</p>
+<a class="text-link" href="/nashi-raboty/montazh-kotlov/">Посмотреть примеры монтажа →</a></article>
+</div></div></section>
+<section class="section"><div class="wrap">
+<h2>Частые вопросы о котлах BIOTEP</h2>
+<div class="grid">
+<article class="tile"><h3>Какая мощность нужна дому?</h3><p>Она зависит от утепления, вентиляции, температуры внутри здания и других параметров. Для предварительного подбора подготовьте площадь и сведения об отопительной системе.</p></article>
+<article class="tile"><h3>Где заказать обслуживание?</h3><p>PelletsGrupp выполняет обслуживание и ремонт пеллетных котлов. Объём и стоимость согласуем по модели и состоянию оборудования.</p><a class="text-link" href="/servisiremont/">Сервис и ремонт →</a></article>
+</div><div class="actions"><a class="btn" href="#zayavka">Получить подбор BIOTEP →</a><a class="btn light" href="/biotep/zapchasti/">Запчасти BIOTEP →</a></div>
+</div></section>'''
+ if brand=='FACI':
+  return '''<section class="section white"><div class="wrap">
+<div class="section-head"><div><span class="eyebrow">Выбор комплектации</span><h2>Как выбрать котёл FACI в Екатеринбурге</h2></div></div>
+<p class="lead">В каталоге представлены котлы FACI разных мощностей для домов и других объектов. В карточках моделей можно сравнить комплектации и доступные варианты бункера; цена и артикул зависят от выбранного исполнения.</p>
+<div class="grid">
+<article class="tile"><h3>Подбор по мощности</h3>
+<p>Начните с расчёта теплопотерь. Для сравнения моделей посмотрите
+<a class="text-link" href="/kotly-15-kvt/">котлы 15 кВт</a> и
+<a class="text-link" href="/kotly-20-kvt/">котлы 20 кВт</a>.
+Для объектов с другой нагрузкой доступны модели FACI большей мощности.</p></article>
+<article class="tile"><h3>Комплектация и бункер</h3>
+<p>На странице выбранного котла сравните варианты оснащения и объёма бункера. При изменении комплектации уточняются цена, артикул и технические параметры — сверяйте их перед заказом.</p>
+<a class="text-link" href="/katalog/item/faci-20/">Пример выбора комплектации FACI 20 →</a></article>
+<article class="tile"><h3>Монтаж и сервис</h3>
+<p>При подборе учитываем помещение котельной, дымоход, систему отопления и будущий доступ для обслуживания. Монтаж и пусконаладку можно обсудить вместе с покупкой оборудования.</p>
+<a class="text-link" href="/otoplenie/">Монтаж пеллетного котла →</a></article>
+</div></div></section>
+<section class="section"><div class="wrap">
+<h2>Частые вопросы о котлах FACI</h2>
+<div class="grid">
+<article class="tile"><h3>Что входит в цену котла?</h3><p>Зависит от модели, комплектации и бункера. Перед оформлением заказа проверим состав оборудования, цену выбранного исполнения и необходимость дополнительных материалов.</p></article>
+<article class="tile"><h3>Можно заказать котёл с установкой?</h3><p>Да, обсуждаем поставку котла, состав монтажных работ и пусконаладку для конкретного объекта в Екатеринбурге и Свердловской области.</p><a class="text-link" href="/servisiremont/">Обслуживание после запуска →</a></article>
+</div><div class="actions"><a class="btn" href="#zayavka">Запросить подбор FACI →</a><a class="btn light" href="/nashi-raboty/montazh-kotlov/">Примеры монтажных работ →</a></div>
+</div></section>'''
+ return ''
+
 def catalog(path,title,brand=None):
  prods=[p for p in PRODUCTS if p.get('product_type') not in ('biotep_spare','vulkan_spare','start_spare') and (not brand or p['brand']==brand)]
  lead=biotep_intro() if brand=='BIOTEP' else faci_intro() if brand=='FACI' else start_intro() if brand=='СТАРТ' else 'Подберём оборудование и комплектацию. Организуем доставку и сервис.'
  tabs='<div class="brand-tabs"><a href="/katalog/">Все марки</a>'+''.join(f'<a class="{"active" if brand==b else ""}" href="{brandroutes[b]}">{e(b)}</a>' for b in brands)+'</div>'
  filters='<div class="filters"><input id="search" aria-label="Поиск модели" placeholder="Название модели или артикул">'+('' if brand else '<select id="brand-filter" aria-label="Марка"><option value="">Все марки</option>'+''.join(f'<option>{b}</option>' for b in brands)+'</select>')+'</div>'
  section_tabs='<div class="brand-tabs"><a class="active" href="/biotep/">Котлы BIOTEP</a><a href="/biotep/zapchasti/">Запчасти BIOTEP</a></div>' if brand=='BIOTEP' else '<div class="brand-tabs"><a class="active" href="/start/">Котлы СТАРТ</a><a href="/start/zapchasti/">Запчасти СТАРТ</a></div>' if brand=='СТАРТ' else ''
- body=crumbs(title)+f'<div class="wrap"><div class="page-head"><span class="eyebrow">Каталог PelletsGrupp</span><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div>{tabs}{section_tabs}{filters}<p class="fine" id="count">{len(prods)} товаров</p><div class="grid products">'+''.join(card(p) for p in prods)+'</div><div id="empty" class="empty" hidden><p>По вашему запросу ничего не найдено. Проверьте название или артикул.</p><div class="actions"><button type="button" class="btn light" id="empty-clear">Показать все товары</button><a class="btn" href="/kontakty/">Помочь с подбором →</a></div></div></div>'+cta()
+ body=crumbs(title)+f'<div class="wrap"><div class="page-head"><span class="eyebrow">Каталог PelletsGrupp</span><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div>{tabs}{section_tabs}{filters}<p class="fine" id="count">{len(prods)} товаров</p><div class="grid products">'+''.join(card(p) for p in prods)+'</div><div id="empty" class="empty" hidden><p>По вашему запросу ничего не найдено. Проверьте название или артикул.</p><div class="actions"><button type="button" class="btn light" id="empty-clear">Показать все товары</button><a class="btn" href="/kontakty/">Помочь с подбором →</a></div></div></div>'+brand_commercial_section(brand)+cta()
  write(path,title+' — PelletsGrupp',body,'Каталог пеллетного отопления: модели, комплектации и цены. Подбор оборудования, доставка и сервис в Екатеринбурге.')
 catalog('/katalog/','Котлы и горелки')
 plumbing_body=crumbs('Сантехника')+f'''<section class="section"><div class="wrap"><div class="page-head plumbing-head"><span class="eyebrow">Каталог PelletsGrupp · S‑TANK</span><h1>Сантехника и ёмкостное оборудование</h1><p class="lead">Бойлеры косвенного нагрева, теплоаккумуляторы, баки электронагрева, холодоаккумуляторы, ТЭНы и аноды S‑TANK. В каталоге {len(STANK_PRODUCTS)} моделей с внутренними артикулами и РРЦ.</p></div><div class="grid plumbing-grid">{stank_category_tiles(e)}</div></div></section><section class="section white"><div class="wrap"><div class="plumbing-brand"><div><span class="eyebrow">Первый производитель</span><h2>S‑TANK</h2><p>Оборудование российского производителя для отопления, горячего водоснабжения и систем охлаждения.</p></div><div><span class="badge">Каталог опубликован</span><p class="fine">Цены указаны по прайсу S‑TANK от 06.11.2026. Наличие и срок поставки уточняются при заказе.</p><a class="btn" href="/santehnika/bojlery/">Перейти к товарам →</a></div></div></div></section>'''+cta()
