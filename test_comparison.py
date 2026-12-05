@@ -37,6 +37,14 @@ class ComparisonCatalogueTests(unittest.TestCase):
         self.assertIn('Временно недоступен', ' '.join(large['warnings']))
         self.assertEqual(large['price'], 316000)
 
+    def test_biotep25_has_no_integrated_safety_group_but_biotep32_does(self):
+        p25 = next(p for p in self.catalogue if p['name'].endswith('BIOTEP 25'))['options'][0]
+        p32 = next(p for p in self.catalogue if p['name'].endswith('BIOTEP 32'))['options'][0]
+        self.assertEqual(p25['specs']['Группа безопасности'], 'Не встроена')
+        self.assertNotIn('Встроенная группа безопасности', p25['features'])
+        self.assertEqual(p32['specs']['Группа безопасности'], 'Встроена')
+        self.assertIn('Встроенные группа безопасности и циркуляционный насос', p32['features'])
+
     def test_descriptions_and_unique_offer_identifiers(self):
         for p in self.catalogue:
             self.assertEqual(len({o['sku'] for o in p['options']}), len(p['options']))

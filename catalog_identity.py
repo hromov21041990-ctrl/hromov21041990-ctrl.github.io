@@ -70,6 +70,14 @@ def prepare_catalog():
     save_json(path, registry)
     save_json(ROOT / 'data/products.json', products)
     save_json(ROOT / 'data/pellets.json', pellets)
+    # PelletsGrupp correction, confirmed by the owner on 2026-12-05.
+    # Apply after saving the manufacturer snapshot, so imports and price syncs
+    # retain their source audit trail while every generated view gets the correction.
+    for product in products:
+        if product['brand'] == 'BIOTEP' and product['sku'] == 'PG-000002':
+            product['specs']['Группа безопасности'] = 'Не встроена'
+            product['advantages'] = [feature for feature in product['advantages']
+                                     if feature != 'Встроенная группа безопасности']
     return products, pellets
 
 def export_rows(products, pellets):
