@@ -539,7 +539,9 @@ for file in DIST.rglob('*.html'):
  def fix(m):
   href=m.group(1)
   if href.startswith('/') and not href.startswith('/assets/'):
-   parsed=urlparse(href)
+   parsed=urlparse(esc.unescape(href))
+   if parsed.path in SEO_PAGE_MOVES:
+    return 'href="'+e(parsed._replace(path=SEO_PAGE_MOVES[parsed.path]).geturl())+'"'
    if parsed.path not in written and not parsed.path.endswith(('.css','.js','.csv','.json')):return 'href="/katalog/"'
   return m.group(0)
  s=re.sub(r'href="([^"]+)"',fix,s)
