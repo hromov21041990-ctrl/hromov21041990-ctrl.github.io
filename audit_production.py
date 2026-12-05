@@ -21,7 +21,8 @@ for file in html_files:
         errors.append((str(relative), "test-host reference"))
     noindex = any("noindex" in value.lower() for value in document.xpath('//meta[@name="robots"]/@content'))
     refresh = document.xpath('//meta[@http-equiv="refresh"]/@content')
-    if noindex and str(relative) not in ("404.html", "404/index.html") and not refresh:
+    # Comparison is a visitor-specific utility, intentionally excluded from search.
+    if noindex and str(relative) not in ("404.html", "404/index.html", "sravnenie-kotlov/index.html") and not refresh:
         errors.append((str(relative), "noindex in production"))
     if refresh and not noindex:
         errors.append((str(relative), "legacy redirect page remains indexable"))

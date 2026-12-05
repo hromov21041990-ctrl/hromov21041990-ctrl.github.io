@@ -199,8 +199,16 @@ assert any(node.get('@type')=='ItemList' and node.get('numberOfItems')==3 for no
 catalog_menu=home.xpath('//header//nav/details[summary[normalize-space(.)="Каталог товаров"]]')
 assert len(catalog_menu)==1
 assert [(link.text_content(),link.get('href')) for link in catalog_menu[0].xpath('.//a')]==[
-    ('Пеллеты','/pellety/'), ('Котлы','/kotly/'), ('Горелки','/zota/gorelki/'), ('Сантехника','/santehnika/'),
+    ('Пеллеты','/pellety/'), ('Котлы','/kotly/'), ('Сравнение котлов (0)','/sravnenie-kotlov/'), ('Горелки','/zota/gorelki/'), ('Сантехника','/santehnika/'),
 ]
+comparison = html.fromstring((DIST/'sravnenie-kotlov'/'index.html').read_text())
+assert comparison.xpath('//meta[@name="robots"]/@content') == ['noindex,follow']
+assert ORIGIN+'/sravnenie-kotlov/' not in urls
+assert comparison.xpath('//*[@id="comparison-app"]')
+full_catalog = html.fromstring((DIST/'katalog'/'index.html').read_text())
+assert len(full_catalog.xpath('//button[@data-compare-id]')) == 95
+assert len(boilers.xpath('//button[@data-compare-id]')) == len(boilers.xpath('//article[@data-product]'))
+assert not burners.xpath('//button[@data-compare-id]')
 assert home.xpath('//header//nav/a[@href="/otzyvy/" and normalize-space(.)="Отзывы"]')
 assert ORIGIN+'/otzyvy/' in urls
 assert home.xpath('//footer//a[@href="/katalog/" and normalize-space(.)="Котлы и горелки"]')

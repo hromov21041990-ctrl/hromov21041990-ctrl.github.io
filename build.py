@@ -7,6 +7,7 @@ from seo import metadata as seo_metadata, prepare_body, structured_data
 from lead_form import LEAD_TOPICS, LEGAL_PAGES, PRIVACY_PATH, lead_section, legal_page
 from vulkan import SERIES as VULKAN_SERIES, catalog_body as vulkan_catalog, breadcrumbs as vulkan_crumbs, product_facts as vulkan_facts, documents as vulkan_documents
 from catalog_identity import prepare_catalog, export_rows
+from boiler_comparison import PATH as COMPARE_PATH, catalogue as comparison_catalogue, button as comparison_button, page as comparison_page
 from faci import breadcrumbs as faci_crumbs, facts as faci_facts, documents as faci_documents, intro as faci_intro, configuration_views as faci_views, specifications as faci_specs
 from start import breadcrumbs as start_crumbs, facts as start_facts, documents as start_documents, intro as start_intro, configuration_views as start_views, specifications as start_specs
 from zota import CATEGORIES as ZOTA_CATEGORIES, catalog_body as zota_catalog, breadcrumbs as zota_crumbs, facts as zota_facts, documents as zota_documents
@@ -26,6 +27,13 @@ PELLETS_GUIDE_PATH='/chto-takoe-pellety-sostav-proizvodstvo-i-vidy/'
 next(p for p in PAGES if p['path']==PELLETS_GUIDE_PATH)['TITLE']='Что такое пеллеты: состав, виды и применение'
 JS_VERSION=hashlib.sha256((ROOT/'site.js').read_bytes()).hexdigest()[:12]
 CSS_VERSION=hashlib.sha256((ROOT/'site.css').read_bytes()).hexdigest()[:12]
+COMPARE_DATA=json.dumps(comparison_catalogue(PRODUCTS),ensure_ascii=False,separators=(',',':'))
+COMPARE_DATA_NAME='comparison-data-'+hashlib.sha256(COMPARE_DATA.encode()).hexdigest()[:12]+'.json'
+(DIST/COMPARE_DATA_NAME).write_text(COMPARE_DATA)
+COMPARE_JS_VERSION=hashlib.sha256((ROOT/'comparison.js').read_bytes()).hexdigest()[:12]
+COMPARE_CSS_VERSION=hashlib.sha256((ROOT/'comparison.css').read_bytes()).hexdigest()[:12]
+COMPARE_HEAD=f'<link rel="stylesheet" href="/comparison.css?v={COMPARE_CSS_VERSION}"><script id="boiler-comparison-script" src="/comparison.js?v={COMPARE_JS_VERSION}" data-catalog="/{COMPARE_DATA_NAME}" defer></script>'
+
 def e(s):return esc.escape(str(s),quote=True)
 def normalize_business_claims(s):
  s=re.sub(r'<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in\..*?vel odio\.</p>','',s,flags=re.S)
@@ -87,7 +95,7 @@ head='''<header><div class="wrap"><div class="topline"><span>Екатеринб�
       <summary>Каталог товаров</summary>
       <ul>
         <li><a href="/pellety/">Пеллеты</a></li>
-        <li><a href="/kotly/">Котлы</a></li>
+        <li><a href="/kotly/">Котлы</a></li><li><a class="comparison-menu-link" href="/sravnenie-kotlov/" data-comparison-link>Сравнение котлов (<span data-compare-count>0</span>)</a></li>
         <li><a href="/zota/gorelki/">Горелки</a></li>
         <li><a href="/santehnika/">Сантехника</a></li>
       </ul>
@@ -95,7 +103,7 @@ head='''<header><div class="wrap"><div class="topline"><span>Екатеринб�
     <a href="/otoplenie/">Монтаж</a><a href="/servisiremont/">Сервис</a>
     <a href="/otzyvy/">Отзывы</a><a href="/blog/">Блог</a><a href="/kontakty/">Контакты</a>
   </nav><a class="phone" href="tel:+73433455225">+7 (343) 345-52-25</a></div></div></header>'''
-foot='''<footer><div class="wrap"><div class="footgrid"><div><a class="brand brand-image footer-logo" href="/" aria-label="PelletsGrupp — главная">'''+logo+'''</a><p>Пеллетное отопление с подбором оборудования,<br>поставкой топлива и сервисным сопровождением.</p></div><nav><a href="/katalog/">Котлы и горелки</a><a href="/pellety/">Пеллеты</a><a href="/dostavka/">Доставка</a><a href="/servisiremont/">Сервис и ремонт</a><a href="/blog/">Полезные статьи</a><a href="/o-nas/">О компании</a></nav><div><a class="phone" style="display:block" href="tel:+73433455225">+7 (343) 345-52-25</a><p><a href="mailto:office@pelletsgrupp.ru">office@pelletsgrupp.ru</a><br>Екатеринбург, ул. Лукиных, 1, оф. 4</p><a class="text-link" href="/kontakty/">Все контакты</a></div></div><div class="legal">© PelletsGrupp. ООО «ПЕЛЛЕТС ГРУПП», ИНН 6678134556. <a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Обработка персональных данных</a></div></div></footer><a class="mobile-call" href="tel:+73433455225" aria-label="Позвонить">☎</a>'''
+foot='''<footer><div class="wrap"><div class="footgrid"><div><a class="brand brand-image footer-logo" href="/" aria-label="PelletsGrupp — главная">'''+logo+'''</a><p>Пеллетное отопление с подбором оборудования,<br>поставкой топлива и сервисным сопровождением.</p></div><nav><a href="/katalog/">Котлы и горелки</a><a href="/sravnenie-kotlov/" data-comparison-link>Сравнение котлов</a><a href="/pellety/">Пеллеты</a><a href="/dostavka/">Доставка</a><a href="/servisiremont/">Сервис и ремонт</a><a href="/blog/">Полезные статьи</a><a href="/o-nas/">О компании</a></nav><div><a class="phone" style="display:block" href="tel:+73433455225">+7 (343) 345-52-25</a><p><a href="mailto:office@pelletsgrupp.ru">office@pelletsgrupp.ru</a><br>Екатеринбург, ул. Лукиных, 1, оф. 4</p><a class="text-link" href="/kontakty/">Все контакты</a></div></div><div class="legal">© PelletsGrupp. ООО «ПЕЛЛЕТС ГРУПП», ИНН 6678134556. <a href="/soglasie-na-obrabotku-personalnyh-dannyh/">Обработка персональных данных</a></div></div></footer><a class="mobile-call" href="tel:+73433455225" aria-label="Позвонить">☎</a>'''
 foot=foot.replace('/soglasie-na-obrabotku-personalnyh-dannyh/',PRIVACY_PATH).replace('>Обработка персональных данных<','>Политика обработки персональных данных<')
 foot=foot.replace('<a href="/servisiremont/">Сервис и ремонт</a>','<a href="/otoplenie/">Монтаж отопления</a><a href="/servisiremont/">Сервис и ремонт</a>')
 head=prepare_body('',head)
@@ -113,13 +121,13 @@ def write(path,title,body,desc='',schema=None,lead_model=None):
  original_schema=schema
  schema=structured_data(path,body,schema,ORIGIN)
  desc=normalize_business_claims((desc or f'{title}. Пеллетное отопление, оборудование, топливо, монтаж и сервис PelletsGrupp в Екатеринбурге.').strip())
- robots='<meta name="robots" content="noindex,nofollow">' if PREVIEW else '<meta name="robots" content="noindex,follow">' if path=='/404/' else ''
+ robots='<meta name="robots" content="noindex,nofollow">' if PREVIEW else '<meta name="robots" content="noindex,follow">' if path in ('/404/',COMPARE_PATH) else ''
  note='<div class="testnote">Тестовая версия переноса · заявки по телефону</div>' if PREVIEW else ''
  metrika='' if PREVIEW else f'''<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){{if(document.scripts[j].src===r){{return;}}}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({METRIKA_ID},'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false}});</script><!-- /Yandex.Metrika counter -->'''
  metrika_fallback='' if PREVIEW else f'<noscript><div><img src="https://mc.yandex.ru/watch/{METRIKA_ID}" style="position:absolute;left:-9999px" alt=""></div></noscript>'
  ld='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>' if schema else ''
  extra_style='<link rel="stylesheet" href="/vulkan.css">' if path.startswith('/vulkan/') or (original_schema and original_schema.get('category','').startswith('Vulkan ')) else ''
- out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{ld}{metrika}<script src="/site.js?v={JS_VERSION}" defer></script></head><body>{metrika_fallback}{note}{head}<main>{body}</main>{foot}{write_us}</body></html>');written[path]=title
+ out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{ld}{metrika}<script src="/site.js?v={JS_VERSION}" defer></script>{COMPARE_HEAD}</head><body>{metrika_fallback}{note}{head}<main>{body}</main>{foot}{write_us}</body></html>');written[path]=title
 def money(n):
  if n is None:return 'Цена по запросу'
  value=float(n)
@@ -148,7 +156,7 @@ def card(p):
  elif p.get('product_type')=='vulkan_spare':
   meta=p['vulkan_spare_category_label']
  attrs=f' data-series="{e(p.get("series",""))}" data-price="{p["price"] if p["price"] is not None else ""}" data-power="{p.get("power") if p.get("power") is not None else ""}" data-search="{e(p["name"]+" "+p["brand"]+" "+p["sku"]+" "+" ".join(o["sku"] for o in p.get("offers",[])))}"'
- return f'<article class="card" data-product="{p["id"]}" data-name="{e(p["name"])}" data-brand="{e(p["brand"])}"{attrs}><a class="image" href="{p["path"]}"><img src="{image}" alt="{e(p["name"])}" loading="lazy" decoding="async"></a><div class="card-body"><span class="badge">{e(badge)}'+(' · наш флагман' if p['brand']=='BIOTEP' and p.get('product_type')!='biotep_spare' else '')+f'</span><h3><a href="{p["path"]}">{e(p["name"])}</a></h3><div class="meta">{e(meta)}</div><p class="sku-line">Артикул: <span>{e(p["sku"])}</span></p><div class="price">{("от " if p.get("variants") else "")+money(p["price"])}</div><a class="btn light" href="{p["path"]}">Выбрать модель →</a></div></article>'
+ return f'<article class="card" data-product="{p["id"]}" data-name="{e(p["name"])}" data-brand="{e(p["brand"])}"{attrs}><a class="image" href="{p["path"]}"><img src="{image}" alt="{e(p["name"])}" loading="lazy" decoding="async"></a><div class="card-body"><span class="badge">{e(badge)}'+(' · наш флагман' if p['brand']=='BIOTEP' and p.get('product_type')!='biotep_spare' else '')+f'</span><h3><a href="{p["path"]}">{e(p["name"])}</a></h3><div class="meta">{e(meta)}</div><p class="sku-line">Артикул: <span>{e(p["sku"])}</span></p><div class="price">{("от " if p.get("variants") else "")+money(p["price"])}</div><a class="btn light" href="{p["path"]}">Выбрать модель →</a>{comparison_button(p)}</div></article>'
 def cta():return '<section class="section"><div class="wrap"><div class="cta"><div><h2>Подберём отопление для вашего дома</h2><p>Обсудим оборудование, топливо и обслуживание.</p></div><a class="btn lime" href="/kontakty/">Связаться со специалистом →</a></div></div></section>'
 def crumbs(title):return f'<div class="wrap crumbs"><a href="/">Главная</a> / {e(title)}</div>'
 def tiles(items):return '<div class="grid">'+''.join(f'<a class="tile" href="{p["path"]}"><span class="badge">Полезно знать</span><h3>{e(p["TITLE"])}</h3><span class="text-link">Читать статью →</span></a>' for p in items)+'</div>'
@@ -264,6 +272,7 @@ def catalog(path,title,brand=None):
  body=crumbs(title)+f'<div class="wrap"><div class="page-head"><span class="eyebrow">Каталог PelletsGrupp</span><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div>{tabs}{section_tabs}{filters}<p class="fine" id="count">{len(prods)} товаров</p><div class="grid products">'+''.join(card(p) for p in prods)+'</div><div id="empty" class="empty" hidden><p>По вашему запросу ничего не найдено. Проверьте название или артикул.</p><div class="actions"><button type="button" class="btn light" id="empty-clear">Показать все товары</button><a class="btn" href="/kontakty/">Помочь с подбором →</a></div></div></div>'+brand_commercial_section(brand)+cta()
  write(path,title+' — PelletsGrupp',body,'Каталог пеллетного отопления: модели, комплектации и цены. Подбор оборудования, доставка и сервис в Екатеринбурге.')
 catalog('/katalog/','Котлы и горелки')
+write(COMPARE_PATH,'Сравнение котлов — характеристики и комплектации | PelletsGrupp',comparison_page(),'Сравните модели котлов по мощности, цене, комплектации, характеристикам и описанию.')
 plumbing_body=crumbs('Сантехника')+f'''<section class="section"><div class="wrap"><div class="page-head plumbing-head"><span class="eyebrow">Каталог PelletsGrupp · S‑TANK</span><h1>Сантехника и ёмкостное оборудование</h1><p class="lead">Бойлеры косвенного нагрева, теплоаккумуляторы, баки электронагрева, холодоаккумуляторы, ТЭНы и аноды S‑TANK. В каталоге {len(STANK_PRODUCTS)} моделей с внутренними артикулами и РРЦ.</p></div><div class="grid plumbing-grid">{stank_category_tiles(e)}</div></div></section><section class="section white"><div class="wrap"><div class="plumbing-brand"><div><span class="eyebrow">Первый производитель</span><h2>S‑TANK</h2><p>Оборудование российского производителя для отопления, горячего водоснабжения и систем охлаждения.</p></div><div><span class="badge">Каталог опубликован</span><p class="fine">Цены указаны по прайсу S‑TANK от 06.11.2026. Наличие и срок поставки уточняются при заказе.</p><a class="btn" href="/santehnika/bojlery/">Перейти к товарам →</a></div></div></div></section>'''+cta()
 write('/santehnika/','Сантехника S-TANK — бойлеры, баки и теплоаккумуляторы | PelletsGrupp',plumbing_body,'Сантехника S-TANK: 187 моделей бойлеров, теплоаккумуляторов, баков электронагрева, холодоаккумуляторов, ТЭНов и анодов с РРЦ.')
 for category in STANK_CATEGORIES:
@@ -339,7 +348,7 @@ for p in PRODUCTS:
    '</div></div></section>')
  lead_model=p['name'] if not is_spare and p['brand'] in ('BIOTEP','FACI','СТАРТ','Вулкан') else None
  consultation_link='<a class="btn light" href="#zayavka">Получить консультацию</a>' if lead_model else ''
- body=breadcrumb+f'<section class="section"><div class="wrap detail">{gallery}<div class="buybox"><span class="badge">{e(p.get("display_brand",p["brand"]))}'+(' · флагман PelletsGrupp' if p['brand']=='BIOTEP' and not is_spare else '')+f'</span><h1>{e(p["name"])}</h1><p class="sku-line">Артикул: <span id="product-sku">{e(p["sku"])}</span></p><p class="fine">Подбор, доставка и сервисное сопровождение</p>{conf}<div id="chosen-price" class="bigprice">{money(p["price"])}</div><p class="fine">'+('Цена сверена с источником '+p['checked_at']+'. Наличие уточняется при заказе.' if p['checked_at'] else 'Актуальная цена и комплектация уточняются у специалиста.')+f'</p><div class="actions"><a class="btn" href="tel:+73433455225">Позвонить: +7 (343) 345-52-25</a>{consultation_link}</div><p class="fine">Назовите специалисту модель, артикул и выбранную комплектацию.</p><button class="btn light" id="copy-quote">Скопировать выбранную модель</button><p id="copy-status" class="fine" aria-live="polite"></p></div></div></section>'+detail_intro+f'<section class="section white"><div class="wrap"><h2>Характеристики</h2>{specs if p["specs"] else "<p>Подробные характеристики уточним при подборе оборудования.</p>"}<p class="fine"><a href="{e(p["source"])}" target="_blank" rel="noopener">Источник данных →</a></p></div></section>'+detail_docs+related_services+f'<script type="application/json" id="product-data">{data}</script>'+cta()
+ body=breadcrumb+f'<section class="section"><div class="wrap detail">{gallery}<div class="buybox"><span class="badge">{e(p.get("display_brand",p["brand"]))}'+(' · флагман PelletsGrupp' if p['brand']=='BIOTEP' and not is_spare else '')+f'</span><h1>{e(p["name"])}</h1><p class="sku-line">Артикул: <span id="product-sku">{e(p["sku"])}</span></p><p class="fine">Подбор, доставка и сервисное сопровождение</p>{conf}<div id="chosen-price" class="bigprice">{money(p["price"])}</div><p class="fine">'+('Цена сверена с источником '+p['checked_at']+'. Наличие уточняется при заказе.' if p['checked_at'] else 'Актуальная цена и комплектация уточняются у специалиста.')+f'</p><div class="actions"><a class="btn" href="tel:+73433455225">Позвонить: +7 (343) 345-52-25</a>{consultation_link}{comparison_button(p)}</div><p class="fine">Назовите специалисту модель, артикул и выбранную комплектацию.</p><button class="btn light" id="copy-quote">Скопировать выбранную модель</button><p id="copy-status" class="fine" aria-live="polite"></p></div></div></section>'+detail_intro+f'<section class="section white"><div class="wrap"><h2>Характеристики</h2>{specs if p["specs"] else "<p>Подробные характеристики уточним при подборе оборудования.</p>"}<p class="fine"><a href="{e(p["source"])}" target="_blank" rel="noopener">Источник данных →</a></p></div></section>'+detail_docs+related_services+f'<script type="application/json" id="product-data">{data}</script>'+cta()
  schema={'@context':'https://schema.org','@type':'Product','sku':p['sku'],'name':p['name'],'brand':{'@type':'Brand','name':p.get('display_brand',p['brand'])},'url':ORIGIN+p['path']}
  if p.get('series'):schema['category']='Vulkan '+p['series_name']
  if p['brand']=='ZOTA':schema['category']='ZOTA · '+p['zota_category_label'];schema['mpn']=p['manufacturer_article']
@@ -546,7 +555,7 @@ for file in DIST.rglob('*.html'):
   return m.group(0)
  s=re.sub(r'href="([^"]+)"',fix,s)
  file.write_text('\n'.join(line.rstrip() for line in s.splitlines()))
-for name in ['site.css','site.js','vulkan.css']:shutil.copy(ROOT/name,DIST/name)
+for name in ['site.css','site.js','vulkan.css','comparison.js','comparison.css']:shutil.copy(ROOT/name,DIST/name)
 shutil.copytree(ROOT/'assets',DIST/'assets',dirs_exist_ok=True)
 (DIST/'downloads').mkdir(exist_ok=True)
 import csv
@@ -562,7 +571,7 @@ shutil.copytree(ROOT/'downloads',DIST/'downloads',dirs_exist_ok=True)
 for verification in ROOT.glob('yandex_*.html'):
  shutil.copy(verification,DIST/verification.name)
 (DIST/'robots.txt').write_text('User-agent: *\nDisallow: /\n' if PREVIEW else 'User-agent: *\nAllow: /\nSitemap: '+ORIGIN+'/sitemap.xml\n')
-(DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+e(ORIGIN+p)+'</loc></url>' for p in written if p not in aliases)+'</urlset>')
+(DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+e(ORIGIN+p)+'</loc></url>' for p in written if p not in aliases and p!=COMPARE_PATH)+'</urlset>')
 if not PREVIEW:
  (DIST/'CNAME').write_text('pelletsgrupp.ru\n')
  (DIST/'.nojekyll').write_text('')
