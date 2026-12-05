@@ -50,6 +50,7 @@
       info.append(text);
       if (model) {
         const link = document.createElement('a'); link.href = model.url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Посмотреть в каталоге'; info.append(link);
+        const compare = document.createElement('button'); compare.type = 'button'; compare.className = 'compare-button'; compare.dataset.compareId = model.id; compare.setAttribute('aria-pressed', 'false'); compare.textContent = 'Добавить в сравнение'; info.append(compare);
       }
       card.append(info); container.append(card);
     }
@@ -109,6 +110,7 @@
     const difference = current.costs.electricity - current.cost;
     $('saving').textContent = Math.abs(difference) < 1 ? 'Затраты на пеллеты и электричество примерно одинаковы.' : `При ваших тарифах пеллеты ${difference > 0 ? 'дешевле' : 'дороже'} электричества на ${money(Math.abs(difference))} за сезон.`;
     updateModels(current);
+    document.dispatchEvent(new Event('comparison:configuration'));
   }
   function setClimate() {
     const climate = C.climates[$('city').value];
