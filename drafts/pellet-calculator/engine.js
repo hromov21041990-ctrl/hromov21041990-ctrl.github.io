@@ -10,6 +10,7 @@
   };
   const insulation = { good: 0.4, standard: 0.55, weak: 0.72 };
   const PELLET_KG_PER_KW_DAY = 2;
+  const referenceClimate = { indoor: 22, outdoor: -30 };
   const defaults = {
     city: 'ekaterinburg', area: 160, height: 2.8, insulation: 'standard',
     indoor: 22, design: -30, average: -5.1, days: 216, reserve: 15,
@@ -57,9 +58,15 @@
     const heatCoefficient = input.knownLoss ? input.loss * 1000 / delta : input.area * input.height * insulation[input.insulation];
     const peak = heatCoefficient * delta / 1000;
     const degreeDays = (input.indoor - input.average) * input.days;
-    // Empirical PelletsGrupp rule supplied by the owner: 2 kg/(kW·day).
-    // Use building design heat loss, excluding boiler sizing reserve.
-    const averageDayKg = peak * PELLET_KG_PER_KW_DAY;
+    // Owner's empirical maximum is 2 kg/(kW·day) at +22/-30 °C.
+    // Normalize the building to that reference, then scale by temperature difference.
+    // Boiler sizing reserve never enters the consumption estimate.
+    const referenceDelta = referenceClimate.indoor - referenceClimate.outdoor;
+    const referencePeak = heatCoefficient * referenceDelta / 1000;
+    const referenceDayKg = referencePeak * PELLET_KG_PER_KW_DAY;
+    const coldDayKg = referenceDayKg * delta / referenceDelta;
+    const seasonLoadFactor = (input.indoor - input.average) / delta;
+    const averageDayKg = coldDayKg * seasonLoadFactor;
     const massKg = averageDayKg * input.days;
     const usefulPelletEnergy = input.calorific * input.efficiency / 100;
     // Compare fuels against the same useful-heat equivalent of this pellet quantity.
@@ -75,7 +82,7 @@
     return {
       ok: true, peak, capacity: peak * (1 + input.reserve / 100), heatCoefficient, degreeDays, energy,
       massKg, tonnes: massKg / 1000, averageDayKg, pelletKgPerKwDay: PELLET_KG_PER_KW_DAY,
-      coldDayKg: peak * 24 / usefulPelletEnergy, cost: costs.pellets, costs, pricePerHeat,
+      coldDayKg, seasonLoadFactor, referencePeak, referenceDayKg, cost: costs.pellets, costs, pricePerHeat,
       averagePower: energy / (input.days * 24)
     };
   }
@@ -83,7 +90,7 @@
     if (!Number.isFinite(capacity) || capacity <= 0) return null;
     return models.filter(x => x.max >= capacity).sort((a, b) => a.max - b.max)[0] || null;
   }
-  const api = { PELLET_KG_PER_KW_DAY, climates, insulation, defaults, limits, names, validate, calculate, recommend };
+  const api = { PELLET_KG_PER_KW_DAY, referenceClimate, climates, insulation, defaults, limits, names, validate, calculate, recommend };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PelletCalculator = api;
 })(typeof window === 'object' ? window : globalThis);

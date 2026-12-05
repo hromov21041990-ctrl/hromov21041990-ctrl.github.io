@@ -60,10 +60,13 @@
     const lines = ['PelletsGrupp — предварительная оценка отопления', city,
       input.knownLoss ? `Основа: известные теплопотери ${num(input.loss, 1)} кВт` : `Площадь ${num(input.area, 1)} м²; высота ${num(input.height, 1)} м; q = ${C.insulation[input.insulation]} Вт/(м³·°C)`,
       `Температура внутри ${num(input.indoor, 1)} °C; зимняя ${num(input.design, 1)} °C; средняя за сезон ${num(input.average, 1)} °C`,
-      `Сезон ${input.days} дней; норма PelletsGrupp 2 кг/(кВт·сут), по теплопотерям без запаса`,
+      `Сезон ${input.days} дней; норма PelletsGrupp 2 кг/(кВт·сут) — максимум при −30 °C снаружи и +22 °C внутри, без запаса мощности`,
+      `Приведённые теплопотери при −30/+22 °C: ${num(current.referencePeak, 2)} кВт; расход в этих условиях ${num(current.referenceDayKg, 2)} кг/сут`,
+      `Средняя нагрузка сезона: (${num(input.indoor, 1)} − (${num(input.average, 1)})) / (${num(input.indoor, 1)} − (${num(input.design, 1)})) = ${num(current.seasonLoadFactor * 100, 1)}% от зимней`,
       `Теплопотери: ${num(current.peak, 1)} кВт`, `Мощность с запасом ${input.reserve}%: не менее ${num(current.capacity, 1)} кВт`,
       `Эквивалент полезного тепла по принятому расходу: ${num(current.energy)} кВт·ч`, `Пеллеты: ${num(current.tonnes, 2)} т за сезон`,
-      `Расход: в среднем ${num(current.averageDayKg, 1)} кг/сут; теоретически в расчётный мороз ${num(current.coldDayKg, 1)} кг/сут`,
+      `Расход: в среднем ${num(current.averageDayKg, 2)} кг/сут; максимум при расчётном морозе ${num(input.design, 1)} °C — ${num(current.coldDayKg, 2)} кг/сут`,
+      `Сезонная масса = максимальный расход × средняя нагрузка × ${input.days} дней`,
       `Цена пеллет: ${money(input.pelletPrice)}/т; теплотворность ${num(input.calorific, 1)} кВт·ч/кг; сезонный КПД ${input.efficiency}%`,
       `Пеллеты за сезон: ${money(current.cost)}; ${num(current.pricePerHeat.pellets, 2)} ₽/полезный кВт·ч`,
       `Для сравнения: электричество ${money(current.costs.electricity)}, газ ${money(current.costs.gas)}, дизель ${money(current.costs.diesel)}`,
@@ -83,7 +86,7 @@
     $('tonnes').textContent = num(current.tonnes, 1);
     $('result-city').textContent = climateName;
     $('season-caption').textContent = `${input.days} дней отопления · ${num(current.energy / 1000, 1)} МВт·ч тепла по норме`;
-    $('consumption-formula').textContent = `Норма: 2 кг × ${num(current.peak, 1)} кВт × ${input.days} дней. Мощность без запаса.`;
+    $('consumption-formula').textContent = `За сезон: ${num(current.averageDayKg, 2)} кг/сут × ${input.days} дней. Средняя нагрузка — ${num(current.seasonLoadFactor * 100, 1)}% от зимней. Мощность без запаса.`;
     $('heat-loss').textContent = `${num(current.peak, 1)} кВт`;
     $('capacity').textContent = `${num(current.capacity, 1)} кВт`;
     $('capacity-hint').textContent = `При ${num(input.design)} °C снаружи и ${num(input.indoor)} °C внутри. Запас для подбора: ${input.reserve}%.`;
@@ -91,6 +94,7 @@
     $('heat-price').textContent = `${num(current.pricePerHeat.pellets, 2)} ₽`;
     $('average-day').textContent = `${num(current.averageDayKg, 1)} кг`;
     $('cold-day').textContent = `${num(current.coldDayKg, 1)} кг`;
+    $('consumption-hint').textContent = `Максимум указан для ${num(input.design, 1)} °C снаружи и ${num(input.indoor, 1)} °C внутри. Средний расход = максимум × (${num(input.indoor, 1)} − (${num(input.average, 1)})) / (${num(input.indoor, 1)} − (${num(input.design, 1)})). Основа: норма PelletsGrupp 2 кг/(кВт·сут) при −30/+22 °C; другие температуры пересчитываются пропорционально их разнице.`;
     const names = { pellets: 'Пеллеты', electricity: 'Электричество', diesel: 'Дизель', gas: 'Магистральный газ' };
     const max = Math.max(...Object.values(current.costs));
     $('comparison-bars').replaceChildren();

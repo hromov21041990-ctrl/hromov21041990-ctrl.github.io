@@ -4,11 +4,12 @@ const C = require('./engine.js');
 const run = changes => C.calculate({ ...C.defaults, ...changes });
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} != ${expected}`);
 
-test('Independent reference: 100 W/K gives 5 kW, hence 10 kg/day and 2 tonnes for 200 days', () => {
+test('Independent reference: 100 W/K, 50 K winter and 25 K seasonal difference', () => {
   const r = run({ area: 100, height: 2.5, insulation: 'good', indoor: 20, design: -30, average: -5, days: 200, reserve: 20, calorific: 5, efficiency: 80, pelletPrice: 10000 });
   assert.equal(r.ok, true); close(r.peak, 5); close(r.capacity, 6);
-  close(r.energy, 8000); close(r.massKg, 2000); close(r.cost, 20000);
-  close(r.averageDayKg, 10); close(r.coldDayKg, 30); close(r.pricePerHeat.pellets, 2.5);
+  close(r.energy, 4000); close(r.massKg, 1000); close(r.cost, 10000);
+  close(r.averageDayKg, 5); close(r.coldDayKg, 10); close(r.pricePerHeat.pellets, 2.5);
+  close(r.referencePeak, 5.2); close(r.referenceDayKg, 10.4); close(r.seasonLoadFactor, 0.5);
 });
 test('Area doubles heat demand, mass and cost; price per kWh stays constant', () => {
   const a = run({area:100}), b = run({area:200});
@@ -28,8 +29,10 @@ test('Known heat loss mode reproduces the same thermal coefficient and ignores g
   const b=run({knownLoss:true,loss:a.peak,area:NaN,height:NaN});
   assert.equal(b.ok,true);close(a.energy,b.energy);close(a.massKg,b.massKg);
 });
-test('Colder design temperature increases heat loss and hence empirical pellet mass', () => {
-  const a=run({design:-20}),b=run({design:-40});assert.ok(b.peak>a.peak);assert.ok(b.massKg>a.massKg);
+test('Changing only winter design temperature changes sizing and maximum, not seasonal fuel', () => {
+  const a=run({design:-20}),b=run({design:-40});
+  assert.ok(b.peak>a.peak);assert.ok(b.coldDayKg>a.coldDayKg);
+  close(a.massKg,b.massKg);close(a.averageDayKg,b.averageDayKg);close(a.referencePeak,b.referencePeak);
 });
 test('Heating season changes fuel but not peak; indoor temperature changes both', () => {
   const a=run({days:100}),b=run({days:200}),c=run({indoor:24,days:100});
@@ -62,13 +65,32 @@ test('Selection uses actual maximum output and never silently recommends an unde
   assert.equal(C.recommend(32,models),null);assert.equal(C.recommend(NaN,models),null);
 });
 
-test('Owner reference: 10 kW consumes 20 kg/day, 4 tonnes/200 days', () => {
-  const r=run({knownLoss:true,loss:10,days:200,reserve:30,pelletPrice:12500});
-  close(r.averageDayKg,20);close(r.massKg,4000);close(r.cost,50000);close(r.capacity,13);
+test('Owner reference: 10 kW at -30/+22, -5.1 average and 216 days', () => {
+  const r=run({knownLoss:true,loss:10,days:216,reserve:30,pelletPrice:12500});
+  close(r.coldDayKg,20);close(r.seasonLoadFactor,27.1/52);
+  close(r.averageDayKg,10.423076923076923);close(r.massKg,2251.3846153846152);
+  close(r.cost,28142.30769230769);close(r.capacity,13);
 });
-test('Average climate temperature does not silently modify the owner norm', () => {
-  const a=run({average:-5}),b=run({average:2});close(a.peak,b.peak);close(a.massKg,b.massKg);
+test('Warmer season reduces average fuel proportionally, keeping maximum unchanged', () => {
+  const a=run({average:-5}),b=run({average:2});close(a.peak,b.peak);close(a.coldDayKg,b.coldDayKg);
+  close(b.massKg,a.massKg*20/27);assert.ok(b.massKg<a.massKg);
 });
 test('Pellet calorific value changes comparison heat, not the empirical quantity', () => {
   const a=run({calorific:4}),b=run({calorific:5});close(a.massKg,b.massKg);close(a.cost,b.cost);close(b.energy,a.energy*1.25);
+});
+test('Reference climate norm is preserved when the actual indoor temperature changes', () => {
+  const a=run({indoor:22}),b=run({indoor:24});
+  close(a.referenceDayKg,b.referenceDayKg);close(b.coldDayKg,a.coldDayKg*54/52);
+  close(b.averageDayKg,a.averageDayKg*29.1/27.1);
+});
+test('Mean fuel approaches the winter maximum near the design temperature', () => {
+  const r=run({average:-29.999});
+  assert.ok(r.averageDayKg<r.coldDayKg);assert.ok(r.averageDayKg/r.coldDayKg>0.9999);
+});
+test('Across all city presets average consumption is below the design maximum', () => {
+  for(const [city,climate] of Object.entries(C.climates)){
+    const r=run({city,...climate});assert.equal(r.ok,true);
+    assert.ok(r.seasonLoadFactor>0&&r.seasonLoadFactor<1);
+    close(r.coldDayKg,2*r.peak);close(r.massKg,r.averageDayKg*climate.days);
+  }
 });
