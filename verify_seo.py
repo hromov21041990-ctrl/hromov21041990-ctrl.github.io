@@ -199,7 +199,7 @@ assert any(node.get('@type')=='ItemList' and node.get('numberOfItems')==3 for no
 catalog_menu=home.xpath('//header//nav/details[summary[normalize-space(.)="Каталог товаров"]]')
 assert len(catalog_menu)==1
 assert [(link.text_content(),link.get('href')) for link in catalog_menu[0].xpath('.//a')]==[
-    ('Пеллеты','/pellety/'), ('Котлы','/kotly/'), ('Сравнение котлов (0)','/sravnenie-kotlov/'), ('Горелки','/zota/gorelki/'), ('Сантехника','/santehnika/'),
+    ('Пеллеты','/pellety/'), ('Котлы','/kotly/'), ('Калькулятор отопления','/kalkulyator-pellet/'), ('Сравнение котлов (0)','/sravnenie-kotlov/'), ('Горелки','/zota/gorelki/'), ('Сантехника','/santehnika/'),
 ]
 comparison = html.fromstring((DIST/'sravnenie-kotlov'/'index.html').read_text())
 assert comparison.xpath('//meta[@name="robots"]/@content') == ['noindex,follow']
@@ -257,3 +257,13 @@ for brand_path, heading, cta_label in (
 assert html.fromstring((DIST/'otoplenie'/'index.html').read_text()).xpath('//a[@href="/nashi-raboty/montazh-kotlov/"]')
 assert html.fromstring((DIST/'servisiremont'/'index.html').read_text()).xpath('//a[@href="/nashi-raboty/servis-kotlov/"]')
 print(f'SEO verification passed: {len(urls)} canonical sitemap URLs, unique metadata, {product_count} Product nodes, {breadcrumb_count} BreadcrumbList nodes, {image_count} raster images with dimensions, {len(redirects)} legacy URL fallbacks, noindex 404.')
+
+calculator = html.fromstring((DIST/'kalkulyator-pellet'/'index.html').read_text())
+assert ORIGIN+'/kalkulyator-pellet/' in urls
+assert calculator.xpath('//form[@id="calculator"]')
+assert calculator.xpath('//iframe[contains(@class,"lead-frame")]')
+assert not calculator.xpath('//meta[@name="robots" and contains(@content,"noindex")]')
+method = calculator.xpath('//*[@id="method"]')[0]
+assert 'FACI' not in method.text_content() and 'Прототип' not in calculator.text_content()
+assert not calculator.xpath('//a[contains(@href,"kalkulyator-otopleniya-pelletami")]')
+assert calculator.xpath('//script[starts-with(@src,"/calculator/models-")]')

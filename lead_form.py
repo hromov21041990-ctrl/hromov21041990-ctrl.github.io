@@ -11,6 +11,7 @@ TOPIC_FIELD = 'answer_dropdown_9008994231354092'
 COMMENT_FIELD = 'answer_long_text_9008994231405088'
 BOILER_TOPIC = '9008994231354102'
 LEAD_TOPICS = {
+    '/kalkulyator-pellet/': BOILER_TOPIC,
     '/': None,
     '/kotly/': BOILER_TOPIC,
     '/kotly-15-kvt/': BOILER_TOPIC,
