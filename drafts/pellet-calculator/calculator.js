@@ -60,10 +60,10 @@
     const lines = ['PelletsGrupp — предварительная оценка отопления', city,
       input.knownLoss ? `Основа: известные теплопотери ${num(input.loss, 1)} кВт` : `Площадь ${num(input.area, 1)} м²; высота ${num(input.height, 1)} м; q = ${C.insulation[input.insulation]} Вт/(м³·°C)`,
       `Температура внутри ${num(input.indoor, 1)} °C; зимняя ${num(input.design, 1)} °C; средняя за сезон ${num(input.average, 1)} °C`,
-      `Сезон ${input.days} дней; ГСОП ${num(current.degreeDays, 1)} °C·сут`,
+      `Сезон ${input.days} дней; норма PelletsGrupp 2 кг/(кВт·сут), по теплопотерям без запаса`,
       `Теплопотери: ${num(current.peak, 1)} кВт`, `Мощность с запасом ${input.reserve}%: не менее ${num(current.capacity, 1)} кВт`,
-      `Полезное тепло за сезон: ${num(current.energy)} кВт·ч`, `Пеллеты: ${num(current.tonnes, 2)} т за сезон`,
-      `Расход: в среднем ${num(current.averageDayKg, 1)} кг/сут; в расчётный мороз ${num(current.coldDayKg, 1)} кг/сут`,
+      `Эквивалент полезного тепла по принятому расходу: ${num(current.energy)} кВт·ч`, `Пеллеты: ${num(current.tonnes, 2)} т за сезон`,
+      `Расход: в среднем ${num(current.averageDayKg, 1)} кг/сут; теоретически в расчётный мороз ${num(current.coldDayKg, 1)} кг/сут`,
       `Цена пеллет: ${money(input.pelletPrice)}/т; теплотворность ${num(input.calorific, 1)} кВт·ч/кг; сезонный КПД ${input.efficiency}%`,
       `Пеллеты за сезон: ${money(current.cost)}; ${num(current.pricePerHeat.pellets, 2)} ₽/полезный кВт·ч`,
       `Для сравнения: электричество ${money(current.costs.electricity)}, газ ${money(current.costs.gas)}, дизель ${money(current.costs.diesel)}`,
@@ -82,7 +82,8 @@
     if (!current.ok) return;
     $('tonnes').textContent = num(current.tonnes, 1);
     $('result-city').textContent = climateName;
-    $('season-caption').textContent = `${input.days} дней отопления · ${num(current.energy / 1000, 1)} МВт·ч полезного тепла`;
+    $('season-caption').textContent = `${input.days} дней отопления · ${num(current.energy / 1000, 1)} МВт·ч тепла по норме`;
+    $('consumption-formula').textContent = `Норма: 2 кг × ${num(current.peak, 1)} кВт × ${input.days} дней. Мощность без запаса.`;
     $('heat-loss').textContent = `${num(current.peak, 1)} кВт`;
     $('capacity').textContent = `${num(current.capacity, 1)} кВт`;
     $('capacity-hint').textContent = `При ${num(input.design)} °C снаружи и ${num(input.indoor)} °C внутри. Запас для подбора: ${input.reserve}%.`;

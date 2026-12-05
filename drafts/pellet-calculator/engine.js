@@ -9,6 +9,7 @@
     ufa: { name: 'Уфа', design: -31, average: -5.4, days: 206 }
   };
   const insulation = { good: 0.4, standard: 0.55, weak: 0.72 };
+  const PELLET_KG_PER_KW_DAY = 2;
   const defaults = {
     city: 'ekaterinburg', area: 160, height: 2.8, insulation: 'standard',
     indoor: 22, design: -30, average: -5.1, days: 216, reserve: 15,
@@ -56,9 +57,14 @@
     const heatCoefficient = input.knownLoss ? input.loss * 1000 / delta : input.area * input.height * insulation[input.insulation];
     const peak = heatCoefficient * delta / 1000;
     const degreeDays = (input.indoor - input.average) * input.days;
-    const energy = heatCoefficient * degreeDays * 24 / 1000;
+    // Empirical PelletsGrupp rule supplied by the owner: 2 kg/(kW·day).
+    // Use building design heat loss, excluding boiler sizing reserve.
+    const averageDayKg = peak * PELLET_KG_PER_KW_DAY;
+    const massKg = averageDayKg * input.days;
     const usefulPelletEnergy = input.calorific * input.efficiency / 100;
-    const massKg = energy / usefulPelletEnergy;
+    // Compare fuels against the same useful-heat equivalent of this pellet quantity.
+    // This is not an independent degree-day prediction of seasonal heat demand.
+    const energy = massKg * usefulPelletEnergy;
     const pricePerHeat = {
       pellets: input.pelletPrice / 1000 / usefulPelletEnergy,
       electricity: input.electricity,
@@ -68,7 +74,7 @@
     const costs = Object.fromEntries(Object.entries(pricePerHeat).map(([key, value]) => [key, value * energy]));
     return {
       ok: true, peak, capacity: peak * (1 + input.reserve / 100), heatCoefficient, degreeDays, energy,
-      massKg, tonnes: massKg / 1000, averageDayKg: massKg / input.days,
+      massKg, tonnes: massKg / 1000, averageDayKg, pelletKgPerKwDay: PELLET_KG_PER_KW_DAY,
       coldDayKg: peak * 24 / usefulPelletEnergy, cost: costs.pellets, costs, pricePerHeat,
       averagePower: energy / (input.days * 24)
     };
@@ -77,7 +83,7 @@
     if (!Number.isFinite(capacity) || capacity <= 0) return null;
     return models.filter(x => x.max >= capacity).sort((a, b) => a.max - b.max)[0] || null;
   }
-  const api = { climates, insulation, defaults, limits, names, validate, calculate, recommend };
+  const api = { PELLET_KG_PER_KW_DAY, climates, insulation, defaults, limits, names, validate, calculate, recommend };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PelletCalculator = api;
 })(typeof window === 'object' ? window : globalThis);
