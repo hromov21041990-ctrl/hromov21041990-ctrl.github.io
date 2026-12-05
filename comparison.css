@@ -2,3 +2,15 @@
 @media(max-width:700px){.compare-tray{left:12px;right:12px;bottom:88px;padding:10px 12px;gap:8px;justify-content:space-between;font-size:13px}.compare-tray .btn{font-size:13px;padding:10px 13px}.has-comparison-tray{padding-bottom:170px}.compare-notice{left:12px;bottom:160px;max-width:calc(100vw - 24px)}.comparison-table th,.comparison-table td{min-width:235px;padding:12px;font-size:13px}.comparison-table th:first-child{min-width:125px;width:125px;max-width:125px;font-size:12px}.comparison-table thead th{min-width:235px}.compare-model-name{font-size:15px}.compare-price{font-size:22px}.comparison-toolbar .actions{gap:8px}.comparison-toolbar .btn,.comparison-toolbar .compare-button{font-size:13px;padding:10px 12px}}
 
 .compare-source{display:block;font-size:12px;font-weight:400;margin-top:12px;text-decoration:underline}.compare-tray .btn{background:#b8d847;color:#25340e;border:1px solid #b8d847;border-radius:9px;font-weight:700;text-decoration:none;line-height:1.4}.compare-tray .btn:hover{background:#c8e85b;color:#25340e}.model-card .compare-button{font-size:13px;margin-top:12px}
+
+/* Fit all four models on desktop; retain readable, scrollable columns on mobile. */
+@media (min-width:1000px) {
+  .comparison-page > .wrap { max-width:1600px; }
+  .comparison-table { table-layout:fixed; }
+  .comparison-table th,
+  .comparison-table td,
+  .comparison-table thead th { min-width:0; max-width:none; padding:14px 16px; }
+  .comparison-table th:first-child { width:16%; min-width:0; max-width:none; }
+  .comparison-table .compare-model-name { font-size:clamp(15px,1.1vw,17px); }
+  .comparison-table .compare-price { font-size:clamp(20px,1.5vw,24px); }
+}
