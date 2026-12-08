@@ -7,6 +7,7 @@ from seo import metadata as seo_metadata, prepare_body, structured_data
 from lead_form import LEAD_TOPICS, LEGAL_PAGES, PRIVACY_PATH, lead_section, legal_page
 from vulkan import SERIES as VULKAN_SERIES, catalog_body as vulkan_catalog, breadcrumbs as vulkan_crumbs, product_facts as vulkan_facts, documents as vulkan_documents
 from catalog_identity import prepare_catalog, export_rows
+from social_links import footer_block as social_footer, contact_section as social_contacts
 from pellet_calculator import PATH as CALCULATOR_PATH, TITLE as CALCULATOR_TITLE, DESCRIPTION as CALCULATOR_DESCRIPTION, assets as calculator_assets, page as calculator_page
 from boiler_comparison import PATH as COMPARE_PATH, catalogue as comparison_catalogue, button as comparison_button, page as comparison_page
 from faci import breadcrumbs as faci_crumbs, facts as faci_facts, documents as faci_documents, intro as faci_intro, configuration_views as faci_views, specifications as faci_specs
@@ -109,6 +110,7 @@ foot='''<footer><div class="wrap"><div class="footgrid"><div><a class="brand bra
 foot=foot.replace('/soglasie-na-obrabotku-personalnyh-dannyh/',PRIVACY_PATH).replace('>Обработка персональных данных<','>Политика обработки персональных данных<')
 foot=foot.replace('<a href="/servisiremont/">Сервис и ремонт</a>','<a href="/otoplenie/">Монтаж отопления</a><a href="/servisiremont/">Сервис и ремонт</a>')
 head=prepare_body('',head)
+foot=foot.replace('</p></div><nav>','</p>'+social_footer()+'</div><nav>',1)
 foot=prepare_body('',foot)
 written={}
 def write(path,title,body,desc='',schema=None,lead_model=None):
@@ -515,6 +517,7 @@ for p in PAGES:
  body=crumbs(p['TITLE'])+f'<div class="wrap"><div class="page-head"><h1>{e(p["TITLE"])}</h1></div><article class="article">'+''.join(sections)+'</article></div>'+cta()
  write(path,title,body,desc)
 contacts=crumbs('Контакты')+'<div class="wrap"><div class="page-head"><span class="eyebrow">Всегда на связи</span><h1>Контакты PelletsGrupp в Екатеринбурге</h1></div><div class="contact-grid"><div class="tile"><h2>Продажи и консультации</h2><p><a href="tel:+73433455225">+7 (343) 345-52-25</a><br><a href="mailto:office@pelletsgrupp.ru">office@pelletsgrupp.ru</a></p><p>Пн–Пт, 09:00–18:00</p><a class="btn" href="tel:+73433455225">Позвонить: +7 (343) 345-52-25</a></div><div class="tile"><h2>Офис в Екатеринбурге</h2><p>ул. Лукиных, д. 1, оф. 4</p><p>ООО «ПЕЛЛЕТС ГРУПП»<br>ИНН 6678134556<br>ОГРН 1236600075910</p><p class="fine">Перед визитом согласуйте время по телефону.</p></div></div></div>'
+contacts+=social_contacts()
 write('/kontakty/','Контакты PelletsGrupp — Екатеринбург',contacts,'Телефон, email и адрес PelletsGrupp в Екатеринбурге. Подбор котлов, поставка пеллет, сервис и ремонт.')
 for path,(title,text) in LEGAL_PAGES.items():
  write(path,title+' | PelletsGrupp',legal_page(title,text),title+' ООО «ПЕЛЛЕТС ГРУПП».')
