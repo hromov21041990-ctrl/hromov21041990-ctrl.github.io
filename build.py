@@ -7,6 +7,7 @@ from seo import metadata as seo_metadata, prepare_body, structured_data
 from lead_form import LEAD_TOPICS, LEGAL_PAGES, PRIVACY_PATH, lead_section, legal_page
 from vulkan import SERIES as VULKAN_SERIES, catalog_body as vulkan_catalog, breadcrumbs as vulkan_crumbs, product_facts as vulkan_facts, documents as vulkan_documents
 from catalog_identity import prepare_catalog, export_rows
+from favicon import assets as favicon_assets
 from social_links import footer_block as social_footer, contact_section as social_contacts
 from pellet_calculator import PATH as CALCULATOR_PATH, TITLE as CALCULATOR_TITLE, DESCRIPTION as CALCULATOR_DESCRIPTION, assets as calculator_assets, page as calculator_page
 from boiler_comparison import PATH as COMPARE_PATH, catalogue as comparison_catalogue, button as comparison_button, page as comparison_page
@@ -21,6 +22,7 @@ from stank import CATEGORIES as STANK_CATEGORIES, PRODUCTS as STANK_PRODUCTS, ca
 ROOT=Path(__file__).resolve().parent;DIST=ROOT/'dist'
 if DIST.exists():shutil.rmtree(DIST)
 DIST.mkdir(exist_ok=True)
+FAVICON_HEAD=favicon_assets(ROOT,DIST)
 PAGES=json.loads((ROOT/'data/pages.json').read_text());PRODUCTS,PELLET_TYPES=prepare_catalog();SITE=json.loads((ROOT/'data/site.json').read_text())
 SEO_REDIRECTS=json.loads((ROOT/'data/seo-redirects.json').read_text())
 ORIGIN=os.environ.get('SITE_ORIGIN','https://pelletsgrupp-migration.hromov-aa.chatgpt.site').rstrip('/');PREVIEW=os.environ.get('PRODUCTION','0')!='1'
@@ -131,7 +133,7 @@ def write(path,title,body,desc='',schema=None,lead_model=None):
  metrika_fallback='' if PREVIEW else f'<noscript><div><img src="https://mc.yandex.ru/watch/{METRIKA_ID}" style="position:absolute;left:-9999px" alt=""></div></noscript>'
  ld='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>' if schema else ''
  extra_style='<link rel="stylesheet" href="/vulkan.css">' if path.startswith('/vulkan/') or (original_schema and original_schema.get('category','').startswith('Vulkan ')) else ''
- out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{ld}{metrika}<script src="/site.js?v={JS_VERSION}" defer></script>{COMPARE_HEAD}{CALCULATOR_HEAD if path==CALCULATOR_PATH else ""}</head><body>{metrika_fallback}{note}{head}<main>{body}</main>{foot}{write_us}</body></html>');written[path]=title
+ out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>{FAVICON_HEAD}<meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{ld}{metrika}<script src="/site.js?v={JS_VERSION}" defer></script>{COMPARE_HEAD}{CALCULATOR_HEAD if path==CALCULATOR_PATH else ""}</head><body>{metrika_fallback}{note}{head}<main>{body}</main>{foot}{write_us}</body></html>');written[path]=title
 def money(n):
  if n is None:return 'Цена по запросу'
  value=float(n)
