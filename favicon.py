@@ -14,7 +14,7 @@ def assets(root, dist):
     alpha = mark.getchannel('A').filter(ImageFilter.MaxFilter(3)).point(lambda a: min(255, round(a * 1.5)))
     mark = Image.new('RGBA', mark.size, '#8aa500')
     mark.putalpha(alpha)
-    icon = Image.new('RGBA', (256, 256), 'white')
+    icon = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
     mark = mark.resize((208, round(mark.height * 208 / mark.width)), Image.Resampling.LANCZOS)
     icon.alpha_composite(mark, ((256 - mark.width) // 2, (256 - mark.height) // 2))
     output = dist / 'assets'
