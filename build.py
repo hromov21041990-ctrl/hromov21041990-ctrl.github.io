@@ -523,6 +523,19 @@ for p in PAGES:
 <div class="actions"><a class="btn" href="#zayavka">Оставить заявку на обслуживание →</a>
 <a class="btn light" href="/tekhnicheskoe-obsluzhivanie-kotla/">Состав работ по ТО →</a>
 <a class="text-link" href="/nashi-raboty/servis-kotlov/">Примеры сервисных работ →</a></div></div></section>'''
+ elif path=='/normativnye-trebovaniya-k-ustanovke-pelletnykh-kotlov/':
+  article_cta='''<section class="section"><div class="wrap"><h2>Обсудим монтаж для вашей котельной</h2>
+<p>Сообщите модель котла, адрес объекта и состояние котельной. Фотографии помещения и схема отопления помогут уточнить состав работ; окончательное решение принимают с учётом проекта и документации оборудования.</p>
+<div class="actions"><a class="btn" href="#zayavka">Запросить расчёт монтажа →</a>
+<a class="btn light" href="/otoplenie/">Этапы монтажа →</a>
+<a class="text-link" href="/nashi-raboty/montazh-kotlov/">Примеры выполненных работ →</a></div></div></section>'''
+ elif path=='/pellety-ili-elektricheskoe-otoplenie-polnyj-raschet-zatrat/':
+  article_cta='''<section class="section"><div class="wrap"><h2>От расчёта расходов — к выбору отопления</h2>
+<p>Начните с предварительной оценки расхода пеллет для вашего дома. Затем сравните характеристики котлов и обсудите оборудование, монтаж и обслуживание со специалистом.</p>
+<p class="fine">Расчёт калькулятора ориентировочный. Для окончательного подбора нужны теплопотери здания и условия эксплуатации; цену топлива и действующий тариф на электроэнергию учитывают отдельно.</p>
+<div class="actions"><a class="btn" href="/kalkulyator-pellet/">Рассчитать расход пеллет →</a>
+<a class="btn light" href="/kotly/">Выбрать котёл →</a>
+<a class="text-link" href="#zayavka">Обсудить отопление дома →</a></div></div></section>'''
  body=crumbs(p['TITLE'])+f'<div class="wrap"><div class="page-head"><h1>{e(p["TITLE"])}</h1></div><article class="article">'+''.join(sections)+'</article></div>'+article_cta
  write(path,title,body,desc)
 contacts=crumbs('Контакты')+'<div class="wrap"><div class="page-head"><span class="eyebrow">Всегда на связи</span><h1>Контакты PelletsGrupp в Екатеринбурге</h1></div><div class="contact-grid"><div class="tile"><h2>Продажи и консультации</h2><p><a href="tel:+73433455225">+7 (343) 345-52-25</a><br><a href="mailto:office@pelletsgrupp.ru">office@pelletsgrupp.ru</a></p><p>Пн–Пт, 09:00–18:00</p><a class="btn" href="tel:+73433455225">Позвонить: +7 (343) 345-52-25</a></div><div class="tile"><h2>Офис в Екатеринбурге</h2><p>ул. Лукиных, д. 1, оф. 4</p><p>ООО «ПЕЛЛЕТС ГРУПП»<br>ИНН 6678134556<br>ОГРН 1236600075910</p><p class="fine">Перед визитом согласуйте время по телефону.</p></div></div></div>'

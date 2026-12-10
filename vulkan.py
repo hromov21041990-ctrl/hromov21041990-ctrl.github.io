@@ -24,6 +24,9 @@ def catalog_body(products,card,series=None):
     lead='Выберите модель по мощности, топливу и комплектации. Поможем с подбором, доставкой и монтажом.'
     body=breadcrumbs(series=series)+f'<div class="wrap vulkan-catalog"><div class="page-head"><span class="eyebrow">Vulkan · каталог оборудования</span><h1>{e(title)}</h1><p class="lead">{lead}</p></div>'
     body+=brand_tabs("Вулкан")
+    if not series:
+        body+='''<div class="actions"><a class="btn" href="#zayavka">Подобрать котёл Vulkan →</a><a class="btn light" href="/vulkan/boss/">Серия Boss</a><a class="btn light" href="/vulkan/eko/">Серия Eko</a></div>
+<p>Для предварительного подбора укажите площадь, утепление и назначение объекта. <a class="text-link" href="/kalkulyator-pellet/">Калькулятор отопления</a> поможет оценить расход пеллет и перейти к подбору оборудования; подходящее топливо и комплектацию выбранного Vulkan уточним по его характеристикам.</p>'''
     body+='<div class="brand-tabs"><a class="active" href="/vulkan/">Котлы Vulkan</a><a href="/vulkan/zapchasti/">Запчасти Vulkan</a></div>'
     if not series:
         body+='<div class="section-head vulkan-section-head"><h2>Серии котлов</h2><span class="fine">9 серий · 64 модели</span></div><div class="series-grid">'
