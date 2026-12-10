@@ -516,7 +516,14 @@ for p in PAGES:
    for im in sec['images'][:3]:parts.append(f'<img src="{im["src"]}" alt="{e(im["alt"] or p["TITLE"])}" loading="lazy">')
    sections.append('<section>'+''.join(parts)+'</section>')
  seo=p.get('ADDITIONAL_FIELDS',{});title=seo.get('METAMAIN_TITLE') or p['TITLE']+' — PelletsGrupp';desc=seo.get('METAMAIN_DESCRIPTION') or ''
- body=crumbs(p['TITLE'])+f'<div class="wrap"><div class="page-head"><h1>{e(p["TITLE"])}</h1></div><article class="article">'+''.join(sections)+'</article></div>'+cta()
+ article_cta=cta()
+ if path=='/servisnoe-obsluzhivanie-pelletnykh-kotlov-chto-vkhodit-i-kak-chasto-nuzhno/':
+  article_cta='''<section class="section"><div class="wrap"><h2>Запланируем обслуживание вашего котла</h2>
+<p>Укажите марку и модель котла, адрес объекта, дату последнего ТО и замечания к работе. Согласуем состав обслуживания и время визита в Екатеринбурге или Свердловской области.</p>
+<div class="actions"><a class="btn" href="#zayavka">Оставить заявку на обслуживание →</a>
+<a class="btn light" href="/tekhnicheskoe-obsluzhivanie-kotla/">Состав работ по ТО →</a>
+<a class="text-link" href="/nashi-raboty/servis-kotlov/">Примеры сервисных работ →</a></div></div></section>'''
+ body=crumbs(p['TITLE'])+f'<div class="wrap"><div class="page-head"><h1>{e(p["TITLE"])}</h1></div><article class="article">'+''.join(sections)+'</article></div>'+article_cta
  write(path,title,body,desc)
 contacts=crumbs('Контакты')+'<div class="wrap"><div class="page-head"><span class="eyebrow">Всегда на связи</span><h1>Контакты PelletsGrupp в Екатеринбурге</h1></div><div class="contact-grid"><div class="tile"><h2>Продажи и консультации</h2><p><a href="tel:+73433455225">+7 (343) 345-52-25</a><br><a href="mailto:office@pelletsgrupp.ru">office@pelletsgrupp.ru</a></p><p>Пн–Пт, 09:00–18:00</p><a class="btn" href="tel:+73433455225">Позвонить: +7 (343) 345-52-25</a></div><div class="tile"><h2>Офис в Екатеринбурге</h2><p>ул. Лукиных, д. 1, оф. 4</p><p>ООО «ПЕЛЛЕТС ГРУПП»<br>ИНН 6678134556<br>ОГРН 1236600075910</p><p class="fine">Перед визитом согласуйте время по телефону.</p></div></div></div>'
 contacts+=social_contacts()
