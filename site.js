@@ -56,6 +56,7 @@ if (feedbackFrame) {
     if (hasAnswer || showsResult) {
       accepted = true;
       trackGoal('lead_form_submit');
+      window._tmr?.push({ type: 'reachGoal', id: 3623849, goal: 'lead_form_submit' });
     }
   });
 }
