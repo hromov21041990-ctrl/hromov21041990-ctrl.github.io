@@ -39,6 +39,29 @@ def rubles(value):
     return f"{int(value):,}".replace(",", " ") + " ₽"
 
 
+def assembly_gallery():
+    images = [
+        ('/assets/zota/fox-25-kit-bunker-200-front.jpg', 'Общий вид комплекта', 'Комплект ZOTA FOX 25: горелка, шнек подачи и бункер 200 л — общий вид'),
+        ('/assets/zota/fox-25-kit-bunker-200-side.jpg', 'Вид сбоку: шнек и подключение горелки', 'Комплект ZOTA FOX 25 с бункером 200 л и шнеком подачи — вид сбоку'),
+    ]
+    figures = ''.join(
+        f'<figure><a href="{src}" target="_blank" rel="noopener noreferrer" aria-label="{e(alt)} — открыть изображение">'
+        f'<img src="{src}" alt="{e(alt)}" width="1000" height="1000" loading="lazy"></a>'
+        f'<figcaption>{e(caption)}</figcaption></figure>'
+        for src, caption, alt in images
+    )
+    return (
+        '<section class="section zota-kit"><div class="wrap"><span class="eyebrow">Горелка · подача · бункер</span>'
+        '<h2>Пример комплекта ZOTA FOX 25 в сборе</h2>'
+        '<p>Два ракурса комплекта с горелкой, шнеком подачи и бункером для пеллет объёмом 200 л.</p>'
+        '<div class="zota-kit-gallery">' + figures + '</div>'
+        '<p class="zota-kit-note">На фотографиях показано предыдущее исполнение с пультом ecoMAX. '
+        'В нашем каталоге представлены горелки FOX G2 с контроллером C-Line PBA. '
+        'Бункер и механизм подачи подбираются отдельно и не входят в указанную цену горелки.</p>'
+        '</div></section>'
+    )
+
+
 def burner_landing(items):
     rows = []
     for product in items:
@@ -78,10 +101,11 @@ def catalog_body(products, card, selected=None):
         product_classes = "grid products burner-products" if selected == "gorelki" else "grid products"
         body += f'<p class="fine">{count_label(len(subset))}</p><div class="{product_classes}">' + "".join(card(p) for p in subset) + '</div>'
         if selected == "gorelki":
-            extra = burner_landing(subset)
+            extra = assembly_gallery() + burner_landing(subset)
     else:
         body += '<div class="filters"><input id="search" aria-label="Поиск товара ZOTA" placeholder="Название, артикул производителя или внутренний артикул"></div>'
         body += f'<p class="fine" id="count">{count_label(len(items))}</p><div class="grid products">' + "".join(card(p) for p in items) + '</div><div id="empty" class="empty" hidden>По вашему запросу ничего не найдено.</div>'
+        extra = assembly_gallery()
     return body + '</div>' + extra
 
 
@@ -94,7 +118,8 @@ def facts(product, rich):
     description = rich(product.get("description") or "")
     if not description:
         description = '<p>' + e(product.get("summary") or "Оригинальная продукция ZOTA.") + '</p>'
-    return '<section class="section white"><div class="wrap zota-description"><span class="eyebrow">Описание производителя</span><h2>О товаре</h2>' + description + '</div></section>'
+    assembly = assembly_gallery() if product.get('zota_category') == 'gorelki' and 'FOX' in product['name'] else ''
+    return '<section class="section white"><div class="wrap zota-description"><span class="eyebrow">Описание производителя</span><h2>О товаре</h2>' + description + '</div></section>' + assembly
 
 
 def documents(product):
