@@ -1,9 +1,10 @@
-"""VK Ads base pixel supplied by PelletsGrupp (Top.Mail.Ru counter)."""
+"""VK Ads pixels supplied by PelletsGrupp; both share one Top.Mail.Ru loader."""
 
 HEAD = '''<!-- Top.Mail.Ru counter -->
 <script type="text/javascript">
 var _tmr = window._tmr || (window._tmr = []);
 _tmr.push({id: "3623849", type: "pageView", start: (new Date()).getTime()});
+_tmr.push({id: "3829164", type: "pageView", start: (new Date()).getTime()});
 (function (d, w, id) {
   if (d.getElementById(id)) return;
   var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
@@ -14,4 +15,4 @@ _tmr.push({id: "3623849", type: "pageView", start: (new Date()).getTime()});
 </script>
 <!-- /Top.Mail.Ru counter -->'''
 
-FALLBACK = '<noscript><div><img src="https://top-fwz1.mail.ru/counter?id=3623849;js=na" style="position:absolute;left:-9999px;" alt="Top.Mail.Ru" /></div></noscript>'
+FALLBACK = '<noscript><div><img src="https://top-fwz1.mail.ru/counter?id=3623849;js=na" style="position:absolute;left:-9999px;" alt="Top.Mail.Ru" /><img src="https://top-fwz1.mail.ru/counter?id=3829164;js=na" style="position:absolute;left:-9999px;" alt="Top.Mail.Ru" /></div></noscript>'
