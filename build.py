@@ -9,6 +9,7 @@ from vulkan import SERIES as VULKAN_SERIES, catalog_body as vulkan_catalog, brea
 from catalog_identity import prepare_catalog, export_rows
 from vk_pixel import HEAD as VK_PIXEL_HEAD, FALLBACK as VK_PIXEL_FALLBACK
 from favicon import assets as favicon_assets
+from seasonal_theme import assets as seasonal_assets, greeting as seasonal_greeting, decorate_home, footer_greeting
 from social_links import footer_block as social_footer, contact_section as social_contacts
 from pellet_calculator import PATH as CALCULATOR_PATH, TITLE as CALCULATOR_TITLE, DESCRIPTION as CALCULATOR_DESCRIPTION, assets as calculator_assets, page as calculator_page
 from boiler_comparison import PATH as COMPARE_PATH, catalogue as comparison_catalogue, button as comparison_button, page as comparison_page
@@ -32,6 +33,7 @@ PELLETS_GUIDE_PATH='/chto-takoe-pellety-sostav-proizvodstvo-i-vidy/'
 next(p for p in PAGES if p['path']==PELLETS_GUIDE_PATH)['TITLE']='Что такое пеллеты: состав, виды и применение'
 JS_VERSION=hashlib.sha256((ROOT/'site.js').read_bytes()).hexdigest()[:12]
 CSS_VERSION=hashlib.sha256((ROOT/'site.css').read_bytes()).hexdigest()[:12]
+SEASONAL_HEAD=seasonal_assets(ROOT,DIST)
 CALCULATOR_HEAD=calculator_assets(PRODUCTS,DIST)
 COMPARE_DATA=json.dumps(comparison_catalogue(PRODUCTS),ensure_ascii=False,separators=(',',':'))
 COMPARE_DATA_NAME='comparison-data-'+hashlib.sha256(COMPARE_DATA.encode()).hexdigest()[:12]+'.json'
@@ -125,18 +127,22 @@ def write(path,title,body,desc='',schema=None,lead_model=None):
  write_us_href='#zayavka' if has_lead else '/#zayavka'
  write_us=f'<a class="write-us" href="{write_us_href}"><span class="write-us__icon" aria-hidden="true"></span>Напишите нам</a>'
  body=prepare_body(path,body)
+ if SEASONAL_HEAD and path=='/':body=decorate_home(body)
+ seasonal_banner=seasonal_greeting() if SEASONAL_HEAD else ''
+ page_foot=foot.replace('<div class="footgrid">',footer_greeting()+'<div class="footgrid">',1) if SEASONAL_HEAD else foot
+ body_class=' class="new-year-theme"' if SEASONAL_HEAD else ''
  original_schema=schema
  schema=structured_data(path,body,schema,ORIGIN)
  desc=normalize_business_claims((desc or f'{title}. Пеллетное отопление, оборудование, топливо, монтаж и сервис PelletsGrupp в Екатеринбурге.').strip())
  robots='<meta name="robots" content="noindex,nofollow">' if PREVIEW else '<meta name="robots" content="noindex,follow">' if path in ('/404/',COMPARE_PATH) else ''
- note='<div class="testnote">Тестовая версия переноса · заявки по телефону</div>' if PREVIEW else ''
+ note='<div class="testnote">'+('Предпросмотр новогоднего оформления · на сайте ещё не опубликовано' if SEASONAL_HEAD else 'Тестовая версия переноса · заявки по телефону')+'</div>' if PREVIEW else ''
  metrika='' if PREVIEW else f'''<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){{if(document.scripts[j].src===r){{return;}}}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({METRIKA_ID},'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false}});</script><!-- /Yandex.Metrika counter -->'''
  metrika_fallback='' if PREVIEW else f'<noscript><div><img src="https://mc.yandex.ru/watch/{METRIKA_ID}" style="position:absolute;left:-9999px" alt=""></div></noscript>'
  vk_pixel="" if PREVIEW else VK_PIXEL_HEAD
  vk_pixel_fallback="" if PREVIEW else VK_PIXEL_FALLBACK
  ld='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>' if schema else ''
  extra_style='<link rel="stylesheet" href="/vulkan.css">' if path.startswith('/vulkan/') or (original_schema and original_schema.get('category','').startswith('Vulkan ')) else ''
- out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>{FAVICON_HEAD}<meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{ld}{metrika}{vk_pixel}<script src="/site.js?v={JS_VERSION}" defer></script>{COMPARE_HEAD}{CALCULATOR_HEAD if path==CALCULATOR_PATH else ""}</head><body>{metrika_fallback}{vk_pixel_fallback}{note}{head}<main>{body}</main>{foot}{write_us}</body></html>');written[path]=title
+ out.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>{FAVICON_HEAD}<meta name="description" content="{e(desc)}">{robots}<link rel="canonical" href="{e(ORIGIN+path)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{e(ORIGIN+path)}"><meta property="og:site_name" content="PelletsGrupp"><link rel="stylesheet" href="/site.css?v={CSS_VERSION}">{extra_style}{SEASONAL_HEAD}{ld}{metrika}{vk_pixel}<script src="/site.js?v={JS_VERSION}" defer></script>{COMPARE_HEAD}{CALCULATOR_HEAD if path==CALCULATOR_PATH else ""}</head><body{body_class}>{metrika_fallback}{vk_pixel_fallback}{note}{seasonal_banner}{head}<main>{body}</main>{page_foot}{write_us}</body></html>');written[path]=title
 def money(n):
  if n is None:return 'Цена по запросу'
  value=float(n)

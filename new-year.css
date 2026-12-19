@@ -1,0 +1,127 @@
+/* Optional seasonal layer. Original layout, catalogue and brand lime stay intact. */
+.new-year-theme {
+  --ny-evergreen: #143c30;
+  --ny-gold: #e8c889;
+}
+.ny-greeting {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: #143c30 url('/assets/new-year/spruce.svg') left -35px top -88px / 300px auto no-repeat;
+  border-bottom: 1px solid #58724b;
+}
+.ny-greeting::after {
+  content: '';
+  position: absolute;
+  inset: -88px -35px 0 auto;
+  width: 300px;
+  background: url('/assets/new-year/spruce.svg') top left / 300px auto no-repeat;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+.ny-greeting__inner {
+  position: relative;
+  z-index: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-block: 10px;
+}
+.ny-greeting__icon { display: flex; color: var(--ny-gold); }
+.ny-greeting__icon svg { width: 24px; height: 24px; }
+.ny-greeting strong { color: #e8c889; font-weight: 600; }
+.ny-greeting strong::before { content: '·'; margin-right: 18px; }
+.new-year-theme > header { border-top-color: var(--lime); }
+.new-year-theme main > .wrap > .ny-home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 98% 0%, #456641 0%, transparent 58%), #143c30;
+  color: #fff;
+  border: 1px solid #54704a;
+  padding: 48px 44px 42px;
+  box-shadow: 0 16px 38px #143c3010;
+}
+.ny-home::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto auto -100px -28px;
+  width: 260px;
+  height: 235px;
+  opacity: .46;
+  background: url('/assets/new-year/spruce.svg') center / contain no-repeat;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+.ny-home::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 220px;
+  height: 145px;
+  opacity: .9;
+  background: url('/assets/new-year/ornaments.svg') right top / contain no-repeat;
+  pointer-events: none;
+}
+.ny-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e8c889;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+.ny-kicker svg { flex: 0 0 25px; width: 25px; height: 25px; }
+.ny-home h1 { color: #fff; }
+.ny-home .lead, .ny-home .proof { color: #e0e9dd; }
+.ny-home .proof b { color: #c7df79; }
+.ny-home .actions > .btn:first-child { color: #263819; background: #b7d34f; border-color: #b7d34f; }
+.ny-home .actions > .btn:first-child:hover { background: #c8e36a; border-color: #c8e36a; }
+.ny-home .actions > .btn.light { color: #fff; border-color: #829580; background: #ffffff05; }
+.ny-home .actions > .btn.light:hover { color: #fff; border-color: #e8c889; background: #ffffff12; }
+.ny-home .photo.home-showroom { padding: 7px; border: 1px solid #ddc18a; border-radius: 16px; }
+.ny-home .home-showroom > img { border-radius: 10px 10px 0 0; }
+.ny-home .home-showroom .stamp { border-top-color: #d3b575; padding: 14px; }
+.ny-footer-note {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 26px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #ced8bb;
+  font-size: 21px;
+  font-weight: 700;
+  color: #284936;
+}
+.ny-footer-note > svg { width: 42px; height: 42px; flex-shrink: 0; color: #7c682e; }
+.ny-footer-note small { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: #60664f; }
+@media (max-width: 1000px) {
+  .new-year-theme main > .wrap > .ny-home { padding: 32px; }
+  .ny-home::after { width: 150px; height: 100px; }
+}
+@media (max-width: 700px) {
+  .ny-greeting { background-position: left -110px top -88px; }
+  .ny-greeting::after { right: -110px; }
+  .ny-greeting__inner { min-height: 66px; padding: 10px 22px; display: grid; grid-template-columns: 24px auto; gap: 2px 10px; text-align: left; width: fit-content; font-size: 13px; }
+  .ny-greeting__icon { grid-row: span 2; }
+  .ny-greeting strong { font-size: 14px; }
+  .ny-greeting strong::before { content: none; }
+  .new-year-theme main > .wrap > .ny-home { padding: 30px 22px 24px; }
+  .ny-kicker { font-size: 10px; letter-spacing: .8px; padding-right: 14px; gap: 8px; }
+  .ny-kicker svg { width: 22px; height: 22px; flex-basis: 22px; }
+  .ny-home::after { width: 90px; height: 60px; opacity: .6; }
+  .ny-home .lead { font-size: 16px; }
+  .ny-home .proof { font-size: 12px; line-height: 1.7; }
+  .ny-footer-note { font-size: 19px; align-items: flex-start; }
+}
