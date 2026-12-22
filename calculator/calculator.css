@@ -198,3 +198,10 @@
 .pellet-calculator h1{max-width:800px}.pellet-calculator .intro{padding-top:28px}.pellet-calculator .calculator-grid>*{min-width:0}.pellet-calculator .method{scroll-margin-top:160px}.pellet-calculator .button,.pellet-calculator .model-card a{cursor:pointer}
 .pellet-calculator #output-column{scroll-margin-top:170px}
 @media(max-width:760px){.pellet-calculator #output-column{scroll-margin-top:150px}}
+
+.pellet-calculator .quote-card{margin-top:17px;padding:25px;border:1px solid #cbd6bb;border-radius:14px;background:#edf2df}
+.pellet-calculator .quote-card h2{font-size:1.2rem;margin-bottom:10px}
+.pellet-calculator .quote-card p{font-size:.88rem;margin:0 0 16px}
+.pellet-calculator .quote-card .hint{font-size:.78rem;margin:12px 0 0}
+@media(max-width:760px){.pellet-calculator .quote-card{padding:22px 18px}.pellet-calculator .quote-card .button{width:100%;text-align:center;white-space:normal}}
+@media print{.pellet-calculator .quote-card{display:none}}

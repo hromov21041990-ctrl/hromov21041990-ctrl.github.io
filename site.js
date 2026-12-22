@@ -18,7 +18,9 @@ mainNav.addEventListener('keydown', event => {
 });
 const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
 const plural=(n,forms)=>n%100>=11&&n%100<=14?forms[2]:n%10===1?forms[0]:n%10>=2&&n%10<=4?forms[1]:forms[2];
-const trackGoal=(name,params={})=>{if(typeof window.ym==='function')window.ym(91165337,'reachGoal',name,{page:location.pathname,...params});};
+const productionHost = ['pelletsgrupp.ru', 'www.pelletsgrupp.ru'].includes(location.hostname);
+const trackGoal=(name,params={})=>{if(productionHost&&typeof window.ym==='function')window.ym(91165337,'reachGoal',name,{page:location.pathname,...params});};
+window.PelletsAnalytics = { trackGoal };
 const feedbackFrame = document.querySelector('.lead-frame, .review-frame');
 if (feedbackFrame) {
   const formUrl = new URL(feedbackFrame.src);
@@ -56,8 +58,10 @@ if (feedbackFrame) {
     if (hasAnswer || showsResult) {
       accepted = true;
       trackGoal('lead_form_submit');
-      window._tmr?.push({ type: 'reachGoal', id: 3623849, goal: 'lead_form_submit' });
-      window._tmr?.push({ type: 'reachGoal', id: 3829164, goal: 'lead_form_submit' });
+      if (productionHost) {
+        window._tmr?.push({ type: 'reachGoal', id: 3623849, goal: 'lead_form_submit' });
+        window._tmr?.push({ type: 'reachGoal', id: 3829164, goal: 'lead_form_submit' });
+      }
     }
   });
 }

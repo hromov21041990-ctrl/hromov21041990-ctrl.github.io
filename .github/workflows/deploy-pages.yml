@@ -33,6 +33,13 @@ jobs:
           python verify.py
           python audit_production.py
           python verify_seo.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify calculator and inquiry flow
+        run: |
+          node --test calculator/*.test.cjs
+          python -m unittest test_pellet_calculator.py
       - uses: actions/configure-pages@v5
         with:
           enablement: true

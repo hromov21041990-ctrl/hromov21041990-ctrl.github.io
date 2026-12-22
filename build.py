@@ -123,7 +123,9 @@ def write(path,title,body,desc='',schema=None,lead_model=None):
  title,desc=seo_metadata(path,title,desc)
  has_lead=path in LEAD_TOPICS or bool(lead_model)
  if has_lead:
-  body+=lead_section(ORIGIN,path,lead_model)
+  lead=lead_section(ORIGIN,path,lead_model)
+  if '<!-- calculator-lead -->' in body:body=body.replace('<!-- calculator-lead -->',lead,1)
+  else:body+=lead
  write_us_href='#zayavka' if has_lead else '/#zayavka'
  write_us=f'<a class="write-us" href="{write_us_href}"><span class="write-us__icon" aria-hidden="true"></span>Напишите нам</a>'
  body=prepare_body(path,body)
@@ -136,8 +138,8 @@ def write(path,title,body,desc='',schema=None,lead_model=None):
  desc=normalize_business_claims((desc or f'{title}. Пеллетное отопление, оборудование, топливо, монтаж и сервис PelletsGrupp в Екатеринбурге.').strip())
  robots='<meta name="robots" content="noindex,nofollow">' if PREVIEW else '<meta name="robots" content="noindex,follow">' if path in ('/404/',COMPARE_PATH) else ''
  note='<div class="testnote">'+('Предпросмотр новогоднего оформления · на сайте ещё не опубликовано' if SEASONAL_HEAD else 'Тестовая версия переноса · заявки по телефону')+'</div>' if PREVIEW else ''
- metrika='' if PREVIEW else f'''<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){{if(document.scripts[j].src===r){{return;}}}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({METRIKA_ID},'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false}});</script><!-- /Yandex.Metrika counter -->'''
- metrika_fallback='' if PREVIEW else f'<noscript><div><img src="https://mc.yandex.ru/watch/{METRIKA_ID}" style="position:absolute;left:-9999px" alt=""></div></noscript>'
+ metrika='' if PREVIEW else f'''<!-- Yandex.Metrika counter --><script>(()=>{{if(!['pelletsgrupp.ru','www.pelletsgrupp.ru'].includes(location.hostname))return;(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){{if(document.scripts[j].src===r){{return;}}}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({METRIKA_ID},'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false}});}})();</script><!-- /Yandex.Metrika counter -->'''
+ metrika_fallback=''
  vk_pixel="" if PREVIEW else VK_PIXEL_HEAD
  vk_pixel_fallback="" if PREVIEW else VK_PIXEL_FALLBACK
  ld='<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('</','<\\/')+'</script>' if schema else ''
@@ -284,6 +286,9 @@ def catalog(path,title,brand=None):
  tabs='<div class="brand-tabs"><a href="/katalog/">Все марки</a>'+''.join(f'<a class="{"active" if brand==b else ""}" href="{brandroutes[b]}">{e(b)}</a>' for b in brands)+'</div>'
  filters='<div class="filters"><input id="search" aria-label="Поиск модели" placeholder="Название модели или артикул">'+('' if brand else '<select id="brand-filter" aria-label="Марка"><option value="">Все марки</option>'+''.join(f'<option>{b}</option>' for b in brands)+'</select>')+'</div>'
  section_tabs='<div class="brand-tabs"><a class="active" href="/biotep/">Котлы BIOTEP</a><a href="/biotep/zapchasti/">Запчасти BIOTEP</a></div>' if brand=='BIOTEP' else '<div class="brand-tabs"><a class="active" href="/start/">Котлы СТАРТ</a><a href="/start/zapchasti/">Запчасти СТАРТ</a></div>' if brand=='СТАРТ' else ''
+ if brand=='BIOTEP':
+  lead='Автоматическое пеллетное отопление для дома и других объектов. Подберём мощность и комплектацию, обсудим монтаж и обслуживание в Екатеринбурге и Свердловской области.'
+  section_tabs+='''<section class="biotep-selection" aria-label="Подбор котла BIOTEP"><div><h2>Начните с расчёта для вашего объекта</h2><p>Укажите площадь и условия отопления — поможем выбрать модель. В калькуляторе сравните расходы на пеллеты и электричество по вашим тарифам.</p><div class="actions"><a class="btn" href="#zayavka">Подобрать котёл под мой объект →</a><a class="btn light" href="/kalkulyator-pellet/">Сравнить расходы с электричеством →</a></div></div><div class="biotep-selection__support"><p>Поставка оборудования, монтаж и сервис — состав работ согласуем под ваш объект. В карточках — характеристики и официальные паспорта.</p><a class="text-link" href="/nashi-raboty/montazh-kotlov/">Реальные примеры монтажа →</a></div></section>'''
  body=crumbs(title)+f'<div class="wrap"><div class="page-head"><span class="eyebrow">Каталог PelletsGrupp</span><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div>{tabs}{section_tabs}{filters}<p class="fine" id="count">{len(prods)} товаров</p><div class="grid products">'+''.join(card(p) for p in prods)+'</div><div id="empty" class="empty" hidden><p>По вашему запросу ничего не найдено. Проверьте название или артикул.</p><div class="actions"><button type="button" class="btn light" id="empty-clear">Показать все товары</button><a class="btn" href="/kontakty/">Помочь с подбором →</a></div></div></div>'+brand_commercial_section(brand)+cta()
  write(path,title+' — PelletsGrupp',body,'Каталог пеллетного отопления: модели, комплектации и цены. Подбор оборудования, доставка и сервис в Екатеринбурге.')
 catalog('/katalog/','Котлы и горелки')

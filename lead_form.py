@@ -40,12 +40,15 @@ def lead_section(origin, path, model=None):
         params[COMMENT_FIELD] = f'Модель котла: {model}'
     direct_url = FORM_URL + '?' + urlencode(params)
     frame_url = FORM_URL + '?' + urlencode({'iframe': '1', 'theme': 'light', **params})
+    heading = 'Получить КП по расчёту' if path == '/kalkulyator-pellet/' else 'Позвонить специалисту'
+    context = '''<div id="calculator-request" hidden><p id="calculator-request-status" class="fine" role="status"></p><details><summary>Параметры в заявке</summary><pre id="calculator-request-summary"></pre></details></div>''' if path == '/kalkulyator-pellet/' else ''
     return f'''<section id="zayavka" class="section lead-section" aria-label="Оставить заявку">
       <div class="wrap lead-layout">
         <div class="lead-intro">
-          <h2>Позвонить специалисту</h2>
+          <h2>{heading}</h2>
           <a href="tel:+73433455225">+7 (343) 345-52-25</a>
           <p class="fine">Пн–Пт, 09:00–18:00 по Екатеринбургу</p>
+          {context}
         </div>
         <div class="lead-card">
           <iframe class="lead-frame ym-hide-content" title="Форма PelletsGrupp «Оставить заявку»"

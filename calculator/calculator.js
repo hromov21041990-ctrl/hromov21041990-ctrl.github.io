@@ -8,6 +8,13 @@
   let current = null;
   let input = null;
   let timer;
+  let started = false;
+  let resultRecorded = false;
+  let attachedCalculation = '';
+  const track = name => window.PelletsAnalytics?.trackGoal(name);
+  function startCalculation() {
+    if (!started) { started = true; track('calculator_start'); }
+  }
   function read() {
     const data = { city: $('city').value, insulation: form.querySelector('[name=insulation]:checked')?.value, knownLoss: $('knownLoss').checked };
     for (const key of Object.keys(C.limits)) data[key] = $(key).valueAsNumber;
@@ -76,14 +83,36 @@
       'Укрупнённая оценка. Окончательный выбор требует теплотехнического расчёта и проверки модуляции котла.'];
     return lines.join('\n');
   }
-  function update() {
+  function quoteSummary() {
+    const insulation = { good: 'хорошее', standard: 'среднее', weak: 'слабое' };
+    const recommended = ['BIOTEP', 'FACI'].map(brand => {
+      const model = C.recommend(current.capacity, window.PelletModels.filter(x => x.brand === brand));
+      return model ? `${model.name} (${model.powerLabel})` : `${brand}: индивидуальный подбор`;
+    });
+    return ['Запрос КП по расчёту PelletsGrupp',
+      `Город: ${$('city').selectedOptions[0].textContent}`,
+      input.knownLoss ? `Известные теплопотери: ${num(input.loss, 1)} кВт` : `Объект: ${num(input.area, 1)} м²; высота ${num(input.height, 1)} м; утепление ${insulation[input.insulation] || input.insulation}`,
+      `Температуры: внутри ${num(input.indoor, 1)} °C; мороз ${num(input.design, 1)} °C; средняя ${num(input.average, 1)} °C; сезон ${input.days} дней`,
+      `Теплопотери ${num(current.peak, 1)} кВт; мощность с запасом ${input.reserve}%: ${num(current.capacity, 1)} кВт`,
+      `Пеллеты: ${num(current.tonnes, 2)} т/сезон; средний расход ${num(current.averageDayKg, 1)} кг/сут; максимальный ${num(current.coldDayKg, 1)} кг/сут`,
+      `Пеллеты ${money(input.pelletPrice)}/т; ${num(input.calorific, 1)} кВт·ч/кг; КПД ${input.efficiency}%`,
+      `Топливо за сезон: пеллеты ${money(current.cost)}, электричество ${money(current.costs.electricity)} при ${input.electricity} ₽/кВт·ч`,
+      `Предварительный подбор: ${recommended.join('; ')}`,
+      'Предварительная оценка отопления. Без ГВС, покупки оборудования, монтажа и обслуживания. Прошу уточнить комплектацию и стоимость.'].join('\n');
+  }
+  function update(userAction = false) {
+    if (userAction) startCalculation();
     clearTimeout(timer);
     input = read(); current = C.calculate(input);
     renderErrors(current.ok ? {} : current.errors);
     $('copy-status').textContent = ''; $('copy-fallback').hidden = true;
     const climateName = C.climates[input.city]?.name || 'Свой климат';
     $('climate-hint').textContent = `${climateName}: мороз ${num(input.design, 1)} °C · сезон ${num(input.days)} дней · средняя ${num(input.average, 1)} °C`;
-    if (!current.ok) return;
+    if (!current.ok) {
+      if (attachedCalculation) $('calculator-request-status').textContent = 'В заявке сохранён предыдущий расчёт. Исправьте параметры, чтобы подготовить новый.';
+      return;
+    }
+    if (userAction && !resultRecorded) { resultRecorded = true; track('calculator_result'); }
     $('tonnes').textContent = num(current.tonnes, 1);
     $('result-city').textContent = climateName;
     $('season-caption').textContent = `${input.days} дней отопления · ${num(current.energy / 1000, 1)} МВт·ч тепла по норме`;
@@ -111,28 +140,34 @@
     $('saving').textContent = Math.abs(difference) < 1 ? 'Затраты на пеллеты и электричество примерно одинаковы.' : `При ваших тарифах пеллеты ${difference > 0 ? 'дешевле' : 'дороже'} электричества на ${money(Math.abs(difference))} за сезон.`;
     updateModels(current);
     document.dispatchEvent(new Event('comparison:configuration'));
+    if (attachedCalculation) {
+      $('calculator-request-status').textContent = attachedCalculation === quoteSummary()
+        ? 'Расчёт добавлен в заявку. Заполните контакты в форме.'
+        : 'Параметры изменились. В заявке сохранён предыдущий расчёт; чтобы заменить его, нажмите «Получить КП по этому расчёту».';
+    }
   }
-  function setClimate() {
+  function setClimate(userAction = false) {
     const climate = C.climates[$('city').value];
     if (climate) for (const key of ['design', 'average', 'days']) $(key).value = climate[key];
     else $('technical').open = true;
-    update();
+    update(userAction);
   }
-  $('city').addEventListener('change', setClimate);
+  $('city').addEventListener('change', () => setClimate(true));
   $('knownLoss').addEventListener('change', () => {
     $('building-fields').hidden = $('knownLoss').checked;
     $('known-fields').hidden = !$('knownLoss').checked;
-    update();
+    update(true);
   });
-  $('area-range').addEventListener('input', () => { $('area').value = $('area-range').value; update(); });
+  $('area-range').addEventListener('input', () => { $('area').value = $('area-range').value; update(true); });
   form.addEventListener('input', event => {
+    startCalculation();
     if (event.target.id === 'area-range' || event.target.id === 'city' || event.target.id === 'knownLoss') return;
     if (event.target.id === 'area' && Number.isFinite($('area').valueAsNumber)) $('area-range').value = $('area').value;
     if (['design', 'average', 'days'].includes(event.target.id)) $('city').value = 'custom';
-    clearTimeout(timer); timer = setTimeout(update, 180);
+    clearTimeout(timer); timer = setTimeout(() => update(true), 180);
   });
   form.addEventListener('submit', event => {
-    event.preventDefault(); update();
+    event.preventDefault(); update(true);
     if (!current.ok) {
       const first = form.querySelector('[aria-invalid=true]');
       for (let p = first?.parentElement; p && p !== form; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
@@ -143,16 +178,41 @@
     form.reset(); $('building-fields').hidden = false; $('known-fields').hidden = true; $('city').value = 'ekaterinburg'; setClimate();
   });
   $('copy').addEventListener('click', async () => {
-    update();
+    update(true);
     if (!current?.ok) return;
+    track('calculator_copy');
     try { await navigator.clipboard.writeText(summary()); $('copy-status').textContent = 'Расчёт скопирован'; }
     catch (_) { $('copy-fallback').hidden = false; $('summary-text').value = summary(); $('summary-text').focus(); $('summary-text').select(); $('copy-status').textContent = 'Скопируйте выделенный текст'; }
   });
   $('save').addEventListener('click', () => {
-    update();
+    update(true);
     if (!current?.ok) return;
+    track('calculator_download');
     const url = URL.createObjectURL(new Blob(['\uFEFF' + summary()], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'PelletsGrupp-raschet.txt'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('request-quote').addEventListener('click', () => {
+    update(true);
+    if (!current?.ok) return;
+    const frame = document.querySelector('.lead-frame');
+    const fallback = document.querySelector('.lead-fallback a');
+    if (!frame || !fallback) return;
+    const calculation = quoteSummary();
+    if (attachedCalculation && attachedCalculation !== calculation &&
+        !window.confirm('Заменить расчёт в заявке? Введённые в форму контакты потребуется заполнить заново.')) return;
+    if (attachedCalculation !== calculation) {
+      for (const [element, attribute] of [[frame, 'src'], [fallback, 'href']]) {
+        const url = new URL(element.getAttribute(attribute), location.href);
+        url.searchParams.set('answer_long_text_9008994231405088', calculation);
+        element.setAttribute(attribute, url.href);
+      }
+      attachedCalculation = calculation;
+      $('calculator-request-summary').textContent = calculation;
+      $('calculator-request').hidden = false;
+    }
+    $('calculator-request-status').textContent = 'Расчёт добавлен в заявку. Заполните контакты в форме.';
+    track('calculator_quote_click');
+    document.getElementById('zayavka').scrollIntoView({ behavior: 'auto', block: 'start' });
   });
   update();
 })();
